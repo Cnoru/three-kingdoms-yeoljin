@@ -9,6 +9,7 @@
 import { h } from './kit.js';
 import { CASTLES, FACTIONS, lookOf } from '../data/world.js';
 import { SITES, LAND, xz, nearestSites } from '../gfx/world/geo.js';
+import { ASSETS } from '../root.js';
 
 export const FLAT = { x: -97, y: -50, w: 202, h: 100, tilt: .6 };
 const FALL = Math.sqrt(1 - FLAT.tilt ** 2), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
@@ -21,7 +22,7 @@ const sheet = (w, hh) => { const c = document.createElement('canvas'); c.width =
 
 // 땅 그림과 땅 번호. 땅마다 한 번만 읽는다
 const arts = {};
-const ready = (land = LAND) => arts[land] ||= Promise.all([load(`/assets/ui/flat-land${land}.webp`), load(`/assets/ui/flat-own${land}.png`)]).then(async ([land, own]) => { await breath(); const c = sheet(own.width, own.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(own, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, id = new Uint8Array(c.width * c.height); for (let i = 0; i < id.length; i++) id[i] = d[i * 4]; return { land, id, w: c.width, h: c.height }; }).catch(e => { arts[land] = null; throw e; });
+const ready = (land = LAND) => arts[land] ||= Promise.all([load(`${ASSETS}ui/flat-land${land}.webp`), load(`${ASSETS}ui/flat-own${land}.png`)]).then(async ([land, own]) => { await breath(); const c = sheet(own.width, own.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(own, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, id = new Uint8Array(c.width * c.height); for (let i = 0; i < id.length; i++) id[i] = d[i * 4]; return { land, id, w: c.width, h: c.height }; }).catch(e => { arts[land] = null; throw e; });
 
 // 세력의 땅: 화소마다 주인과 이웃 세력까지의 거리. 주인이 같으면 다시 셈하지 않는다
 let held = null;

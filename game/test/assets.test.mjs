@@ -31,11 +31,13 @@ describe('그림과 소리 파일', () => {
   test('무장기, 물건, 계책, 땅, 병종의 작은 그림이 모두 있다', () => all([...Object.keys(SKILLS).map(k => 'skill-' + k), ...ITEMS.map(i => 'item-' + i.id), ...Object.keys(TACTICS).map(k => 'tactic-' + k), ...Object.keys(TERRAIN).map(k => 'terrain-' + k), ...Object.keys(TROOP).map(k => 'troop-' + k)].map(n => path.join(A, 'icons', n + '.webp'))));
   test('소리 목록에 적힌 파일이 모두 있다', () => all([...Object.values(SOUNDS).flatMap(s => s.files), ...Object.values(MUSIC).map(m => m.file), ...Object.values(LOOPS).map(l => l.file)].map(f => path.join(A, 'audio', f))));
   test('코드와 꾸밈에 적힌 그림 주소가 모두 있다', () => all(code.flatMap(([f, t]) => [
-    ...[...t.matchAll(/\/assets\/([\w./-]+\.(?:webp|png|jpg|json|ogg|woff2))/g)].map(m => path.join(A, m[1])),
+    ...[...t.matchAll(/(?:\/assets\/|ASSETS(?: \+ '|\}))([\w./-]+\.(?:webp|png|jpg|json|bin|ogg|woff2))/g)].map(m => path.join(A, m[1])),
     ...[...t.matchAll(/scene\('([a-z]+)'/g)].map(m => path.join(A, 'events', m[1] + '.webp')),
     ...[...t.matchAll(/(?:ART|TEX) \+ '([\w-]+\.(?:png|webp))'/g)].map(m => m[0].startsWith('TEX') ? path.join(A, 'tex', m[1]) : path.join(path.dirname(f), 'art', m[1])),
     ...[...t.matchAll(/ART_KEYS = \[([^\]]+)\]/g)].flatMap(m => [...m[1].matchAll(/'(\w+)'/g)].map(k => path.join(path.dirname(f), 'hudart', k[1] + '.webp'))),
   ])));
+  // 웹에 올리면 게임은 https://이름.github.io/저장소/game/ 같은 하위 주소에 놓인다. '/'로 시작하는 주소는 거기서 깨지므로 src/root.js의 ASSETS와 ROOT를 쓴다
+  test('맨 위(/)에서 시작하는 주소가 없다', () => assert.deepEqual([[path.join(ROOT, 'index.html'), fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')], ...code].flatMap(([f, t]) => [...t.matchAll(/['"`(=]\/(?:assets|src|vendor|save|live)\b.{0,30}/g)].map(m => path.relative(ROOT, f) + ': ' + m[0])), []));
   test('천하 지도에 모든 성의 자리가 있다', () => assert.deepEqual(CASTLES.filter(c => !SITES.some(s => s.id === c.id)).map(c => c.name), []));
   test('다른 파일에서 불러오는 코드가 모두 있다', () => { const miss = code.flatMap(([f, t]) => [...t.matchAll(/(?:from |import\()'(\.{1,2}\/[^'$]+)'/g)].filter(m => !fs.existsSync(path.resolve(path.dirname(f), m[1]))).map(m => path.relative(ROOT, f) + ' → ' + m[1])); assert.deepEqual(miss, []); });
 });

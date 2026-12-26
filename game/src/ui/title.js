@@ -12,6 +12,7 @@ import { FACTIONS, STARTS, useWorld } from '../data/world.js';
 import { HOME, FORK } from '../data/home.js';
 import { screen, saveLine, warmAll, resumable, calm, count } from './menuparts.js';
 import { sidesSay } from './starts.js';
+import { ASSETS } from '../root.js';
 
 // 제목 아래 한 줄: 새 천하가 시작하는 해와 겨루는 세력의 수. 열 때마다 STARTS의 맨 앞에서 읽는다
 const whenSay = () => `${STARTS[0].year}년, ${sidesSay(STARTS[0].sides)}이 겨루는 천하`;
@@ -30,7 +31,7 @@ export function open(host, ctx, params = {}) {
     const i = items.indexOf(document.activeElement), n = items.length; stand(items[i < 0 ? 0 : (i + (e.code === 'ArrowDown' ? 1 : -1) + n) % n]); return true;
   };
   const s = screen(host, 'title', { label: '처음 화면', key: step }), nav = h('nav.ti-nav'), word = h('h1', { 'aria-label': '삼국열진' }, [...'삼국열진'].map((c, i) => h('span', { style: { '--n': i }, 'aria-hidden': 'true' }, h('i', c), h('b', c)))), seal = h('div.ti-seal', { 'aria-hidden': 'true' }, [...'三國列陣'].map(c => h('span', c)));
-  const pic = h('img.ti-art', { alt: '', draggable: false, src: '/assets/title/key.webp' }), fire = embers(s, ctx.settings?.flash === false || calm());
+  const pic = h('img.ti-art', { alt: '', draggable: false, src: ASSETS + 'title/key.webp' }), fire = embers(s, ctx.settings?.flash === false || calm());
   s.el.append(pic, h('div.ti-shade'), fire.el, h('div.ti-side', h('div.ti-word', word, seal), h('p.ti-when', whenSay()), nav), h('div.ti-keys', h('span', keycap('ArrowUp'), keycap('ArrowDown'), '고르기'), h('span', keycap('Enter'), '정하기')));
   // 불러오기 화면 뒤에서 보이지 않게(.dim) 한 번 해 보고, 그 화면이 걷히고 고르게 그려지면 처음부터 다시 한다. 그래픽카드가 미리 준비해서 글자가 내려앉을 때 멈칫하지 않는다
   if (first) { s.el.classList.add('ti-first', 'dim', 'ready'); let n = 0, was = 0; const t0 = performance.now(), boot = document.getElementById('boot'); requestAnimationFrame(function look(t) { if (s.dead || begun) return; n = was && t - was < 26 ? n + 1 : 0; was = t; (n > 4 && pic.complete && (!boot || boot.classList.contains('off'))) || t - t0 > 2600 ? begin() : requestAnimationFrame(look); }); } pic.decode().then(() => pic.classList.add('in')).catch(() => {});

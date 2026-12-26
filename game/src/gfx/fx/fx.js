@@ -35,6 +35,7 @@ import { Tells, define as defineTells } from './tells.js';
 import { rich, MORE, define as defineUlts } from './ults.js';
 import { load as loadAzure, pics as azurePics } from './azure.js';
 import * as FOES from './foes.js';
+import { ASSETS } from '../../root.js';
 
 const TEAM = [[1, .86, .58], [1, .70, .56]];                // 무기 궤적의 물들임: 우리 편은 금빛, 적은 붉은빛
 const NONE = Object.freeze({ freeze: 0, flash: .05, shake: .1, slow: 0, slowT: 0, windup: WIND / 30 });
@@ -51,7 +52,7 @@ class Show {
 }
 
 export class FX {
-  static async create(gfx, { heightAt = () => 0, waterAt = null, path = '/assets/fx/', warm = true } = {}) {
+  static async create(gfx, { heightAt = () => 0, waterAt = null, path = ASSETS + 'fx/', warm = true } = {}) {
     const f = new FX(), s = gfx.scene; f.gfx = gfx; await loadSheets(path); f.setGround(heightAt, waterAt);
     f.low = new Bits(s, 900, 14, { seg: 6 }); f.soft = new Bits(s, 4600, 30, { pull: .5 }); f.fire = new Bits(s, 2800, 34, { pull: .8 }); f.glow = new Bits(s, 5600, 50, { pull: 1.6 });
     f.P = new Pieces(s); defineMarks(f.P); defineForms(f.P); defineMoves(f.P); defineKits(f.P); defineUlts(f.P); defineStates(f.P); defineFlight(f.P); defineTells(f.P); defineHits(f.P); defineBolt(f.P); f.bolts = new Bolts(s, 128); f.so = new Solids(s); f.ri = new Riders(s, 96); f.ar = new ArrowSet(s, 1500); f.sa = new ArrowSet(s, 760); f.tr = new Trails(s);

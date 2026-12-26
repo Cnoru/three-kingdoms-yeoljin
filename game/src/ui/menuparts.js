@@ -12,6 +12,7 @@ import { OFFICERS, OFFICER, TROOP } from '../data/officers.js';
 import { SKILLS, TACTICS } from '../data/skills.js';
 import { FACTIONS, CASTLES, ITEMS, TERRAIN, factionOf } from '../data/world.js';
 import { places as treasures } from '../world/small.js';
+import { ASSETS } from '../root.js';
 
 export { keyName };
 // 장수의 말과 사연. 글이 아직 없어도 화면은 열려야 한다
@@ -122,7 +123,7 @@ export function warm(urls, n = 4) { const q = [...urls], next = () => { const u 
 // 초상이 있는 장수만 큰 그림까지 읽는다. 없는 그림을 자꾸 달라고 하지 않게 한다
 const known = id => new Promise(ok => { const t0 = performance.now(), look = () => { const v = hasPortrait(id); if (v !== null || performance.now() - t0 > 6000) ok(!!v); else setTimeout(look, 90); }; look(); });
 const names = (kind, ids) => ids.map(k => iconUrl(kind + '-' + k));
-let warmed = 0; export const warmAll = () => { if (warmed++) return; warm([...OFFICERS.map(o => async () => { if (await known(o.id)) await Promise.all([6, 99].map(w => have(portraitUrl(o.id, w)))); }), ...names('troop', Object.keys(TROOP)), ...names('skill', Object.keys(SKILLS)), ...names('item', ITEMS.map(i => i.id)), ...names('tactic', Object.keys(TACTICS)), ...names('terrain', Object.keys(TERRAIN)), ...['council', 'march', 'defeat', 'unify'].map(n => `/assets/events/${n}.webp`)]); };
+let warmed = 0; export const warmAll = () => { if (warmed++) return; warm([...OFFICERS.map(o => async () => { if (await known(o.id)) await Promise.all([6, 99].map(w => have(portraitUrl(o.id, w)))); }), ...names('troop', Object.keys(TROOP)), ...names('skill', Object.keys(SKILLS)), ...names('item', ITEMS.map(i => i.id)), ...names('tactic', Object.keys(TACTICS)), ...names('terrain', Object.keys(TERRAIN)), ...['council', 'march', 'defeat', 'unify'].map(n => `${ASSETS}events/${n}.webp`)]); };
 
 // 그림 아이콘. 그림이 아직 없으면 옻칠 조각에 금빛 한자 한 글자가 대신한다
 const EL = { wind: '風', arrow: '矢', cavalry: '騎', fire: '火', water: '水', blade: '刃', rock: '石', roar: '吼', lightning: '雷', meteor: '星', spirit: '靈', drum: '鼓', shield: '盾', heal: '醫' }, KIND = { weapon: '兵', horse: '馬', book: '書', charm: '寶' };
@@ -152,7 +153,7 @@ const NOW = { ford: '느리지만 걸어서 건널 수 있음. 말 탄 병사의
 export const landSay = k => NOW[k] || TERRAIN[k]?.desc || '';
 // 화면을 채우는 그림. 파일이 없으면 옻칠 바탕이 그대로 보인다. cls: far(아주 어둡게)
 export function painting(file, cls = '') {
-  const e = h('div.m-paint' + (cls ? '.' + cls : ''), { 'aria-hidden': 'true' }), i = e.appendChild(h('i')); if (file) have(`/assets/${file}.webp`).then(im => { if (im) { i.style.backgroundImage = `url("${im.src}")`; e.classList.add('in'); } }); return e;
+  const e = h('div.m-paint' + (cls ? '.' + cls : ''), { 'aria-hidden': 'true' }), i = e.appendChild(h('i')); if (file) have(`${ASSETS}${file}.webp`).then(im => { if (im) { i.style.backgroundImage = `url("${im.src}")`; e.classList.add('in'); } }); return e;
 }
 export const top = (title, hanja, { back, label = '돌아가기', sub, right } = {}) => h('header.m-top', back ? button(label, back, { kind: 'ghost', key: 'Escape', feel: 'cancel' }) : null, h('h1', brushy(title)), hanja ? han(hanja) : null, sub ? h('p.sub', sub) : null, h('span.grow'), right || null);
 

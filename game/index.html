@@ -8,18 +8,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>삼국열진</title>
-<link rel="icon" type="image/png" href="/assets/ui/icon.png">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/east-sea-dokdo-korean-400.woff2">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/song-myung-korean-400.woff2">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/gowun-batang-korean-400.woff2">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/gowun-batang-korean-700.woff2">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/yuji-boku-japanese-400.woff2">
-<link rel="stylesheet" href="/src/ui/theme.css">
-<link rel="stylesheet" href="/src/ui/cursor.css">
-<link rel="preload" as="image" href="/assets/ui/cursor/arrow-44.png">
-<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
+<meta name="description" content="삼국지를 배경으로 한 1인용 PC 전략 게임. 무료.">
+<meta property="og:title" content="삼국열진">
+<meta property="og:description" content="삼국지를 배경으로 한 1인용 PC 전략 게임. 무료.">
+<meta property="og:image" content="https://cnoru.github.io/three-kingdoms-yeoljin/docs/images/title.jpg">
+<link rel="icon" type="image/png" href="assets/ui/icon.png">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/east-sea-dokdo-korean-400.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/song-myung-korean-400.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/gowun-batang-korean-400.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/gowun-batang-korean-700.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/yuji-boku-japanese-400.woff2">
+<link rel="stylesheet" href="src/ui/theme.css">
+<link rel="stylesheet" href="src/ui/cursor.css">
+<script>
+// 변수(--c-arrow, --lacquer 등)에 담긴 그림 주소는 브라우저가 꾸밈 파일이 아니라 이 쪽을 기준으로 풀 때가 있다. 어느 하위 주소에 올려도 그림을 찾도록 온전한 주소로 바꿔 둔다
+for (const s of document.styleSheets) for (const r of s.cssRules) for (const n of [...r.style || []]) { const v = n.startsWith('--') ? r.style.getPropertyValue(n) : ''; if (v.includes('../../')) r.style.setProperty(n, v.replaceAll('../../', new URL('.', location.href).href)); }
+</script>
+<link rel="preload" as="image" href="assets/ui/cursor/arrow-44.png">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 <style>
-#boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.5rem; background: radial-gradient(90% 90% at 50% 46%, rgba(20, 13, 9, .2), rgba(5, 3, 2, .92)), url('/assets/ui/lacquer.webp') 50% 0 / 44rem #0d0907; color: #c0ae8e; font: 400 1.25rem 'Song Myung', serif; letter-spacing: .04em; transition: opacity .5s; z-index: 99; }
+#boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.5rem; background: radial-gradient(90% 90% at 50% 46%, rgba(20, 13, 9, .2), rgba(5, 3, 2, .92)), url('assets/ui/lacquer.webp') 50% 0 / 44rem #0d0907; color: #c0ae8e; font: 400 1.25rem 'Song Myung', serif; letter-spacing: .04em; transition: opacity .5s; z-index: 99; }
 /* 다음 화면이 열리는 동안: 뒤가 미리 그려지도록 아주 조금만 비친다(눈에는 보이지 않는다) */
 #boot.thin { opacity: .996; }
 #boot.off { opacity: 0; pointer-events: none; }
@@ -37,6 +45,10 @@
 <div id="ui"></div>
 <div id="boot"><b>삼국열진</b><i></i><span id="bootmsg">천하를 펼치는 중</span></div>
 <script>function again() { try { const n = +sessionStorage.getItem('again') || 0; if (n < 2) { sessionStorage.setItem('again', n + 1); setTimeout(() => location.reload(), 700); return; } } catch { /* 비밀 창 */ } document.getElementById('bootmsg').textContent = '시작하지 못함. 창을 닫고 게임을 다시 켜야 함'; }</script>
-<script type="module" src="/src/main.js" onerror="again()"></script>
+<script>
+// 휴대전화와 태블릿에서는 할 수 없으므로, 큰 그림을 내려받기 전에 알려 준다
+if (/Android|iPhone|iPad|iPod/.test(navigator.userAgent) || matchMedia('(any-pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) { document.querySelector('#boot i').remove(); document.getElementById('bootmsg').innerHTML = '키보드와 마우스로 하는 PC 게임.<br>PC의 크롬이나 엣지에서 이 주소를 열어야 함'; }
+else document.body.append(Object.assign(document.createElement('script'), { type: 'module', src: 'src/main.js', onerror: again }));
+</script>
 </body>
 </html>

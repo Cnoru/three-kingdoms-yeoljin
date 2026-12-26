@@ -10,13 +10,14 @@ import * as THREE from 'three';
 import { FACTIONS } from '../../data/world.js';
 import { worldMaterial } from './air.js';
 import { UI, VEIL, Swarm, canvas, clamp, lin, CPU } from './layer.js';
+import { ASSETS } from '../../root.js';
 
 export const HANJA = "'Yuji Boku', 'Gungsuh', 'Batang', serif", NAME = "'Song Myung', 'Gowun Batang', 'Batang', serif", BODY = "'Gowun Batang', 'Malgun Gothic', serif";
 const FILES = [['Song Myung', '400', ['song-myung-korean-400', 'song-myung-latin-400']], ['Gowun Batang', '700', ['gowun-batang-korean-700', 'gowun-batang-latin-700']], ['Yuji Boku', '400', ['yuji-boku-japanese-400']]];
 const LATIN = 'U+0000-00FF, U+2000-206F, U+20AC';
 export async function fonts(name, body, han) {
   const have = new Set([...document.fonts].map(f => f.family.replace(/['"]/g, '')));
-  for (const [fam, weight, files] of FILES) if (!have.has(fam)) for (const f of files) document.fonts.add(new FontFace(fam, `url(/assets/fonts/${f}.woff2) format("woff2")`, { weight, display: 'swap', ...(files.length > 1 && f.includes('latin') ? { unicodeRange: LATIN } : files.length > 1 ? { unicodeRange: 'U+0100-1FFF, U+2070-20AB, U+20AD-FFFF' } : {}) }));
+  for (const [fam, weight, files] of FILES) if (!have.has(fam)) for (const f of files) document.fonts.add(new FontFace(fam, `url(${ASSETS}fonts/${f}.woff2) format("woff2")`, { weight, display: 'swap', ...(files.length > 1 && f.includes('latin') ? { unicodeRange: LATIN } : files.length > 1 ? { unicodeRange: 'U+0100-1FFF, U+2070-20AB, U+20AD-FFFF' } : {}) }));
   await Promise.race([Promise.all([document.fonts.load("20px 'Song Myung'", name), document.fonts.load("700 20px 'Gowun Batang'", body), document.fonts.load("96px 'Yuji Boku'", han)]).catch(() => null), new Promise(r => setTimeout(r, 4000))]);
 }
 const N = 6, CELL = 128, BARE = N * N - 1;                                // 글자판 6x6칸. 마지막 칸은 비워 둔다: 주인 없는 성의 물들이지 않은 깃발

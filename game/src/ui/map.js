@@ -16,6 +16,7 @@ import { stateChip, envoyText } from './realmparts.js';
 import * as R from './worldread.js';
 import { openCastle } from './castle.js';
 import { openMarch } from './march.js';
+import { ASSETS } from '../root.js';
 
 const TWICE = 450, PACE = [0, 3, 9, 22];                      // 1초에 흐르는 날수: 멈춤, 보통, 빠르게, 아주 빠르게
 const castle = id => ({ kind: 'castle', id }), army = id => ({ kind: 'army', id }), place = id => ({ kind: 'place', id }), same = (a, b) => a === b || !!a && !!b && a.kind === b.kind && a.id === b.id;
@@ -28,7 +29,7 @@ let viewP = null, V = null, shown = 0, kind = null, onStep = null, land = null; 
   if (!gfx) return Promise.resolve(null); turnLand(); if (viewP) return viewP; land = LAND; const P = viewP = import('../gfx/world/view.js').then(m => { kind = m.WorldView; return kind.ready(gfx, v => onStep?.(v), { hurry: shown > 0 }); }).then(v => { if (viewP !== P) return warm(gfx); V = v; if (!shown) v.suspend?.(); return v; }).catch(e => { if (viewP !== P) return warm(gfx); console.warn('지도 그림 준비 실패', e); viewP = null; return null; }); return P;
 }
 if (globalThis.app?.gfx) warm(globalThis.app.gfx);
-const PICS = ['beam', 'dial', 'tag', 'season-spring', 'season-summer', 'season-autumn', 'season-winter'].map(n => { const i = new Image(); i.src = `/assets/ui/map-${n}.webp`; i.decode?.().catch(() => 0); return i; }); let primed = false;      // 미리 풀어 둔 그림, 이번에 지도를 한 번이라도 그려 보았는지
+const PICS = ['beam', 'dial', 'tag', 'season-spring', 'season-summer', 'season-autumn', 'season-winter'].map(n => { const i = new Image(); i.src = `${ASSETS}ui/map-${n}.webp`; i.decode?.().catch(() => 0); return i; }); let primed = false;      // 미리 풀어 둔 그림, 이번에 지도를 한 번이라도 그려 보았는지
 const AIR = { spring: { birds: .5 }, summer: { birds: .5 }, autumn: { insects: .35 }, winter: { snow: .4 } };      // 계절의 소리: 새, 풀벌레, 눈바람. 비가 내리면 빗소리를 더한다. 지도를 떠나면 그친다
 let memo = null, newsShut = false;               // 지난번에 본 판(전투나 1월 뒤에 다시 열 때 바뀐 성을 알아본다), 소식 칸을 접었는지
 
@@ -335,7 +336,7 @@ export function open(host, ctx, params = {}) {
   // ── 고른 성의 길: 날수와 지나는 땅. 성과 이름표를 비켜 길 위에 놓는다 ──
   let roads = []; function drawRoads() {
     if (roads.id === sel) return; for (const r of roads) r.e.remove(); roads = []; roads.id = sel; if (!sel) return;
-    for (const r of ROADS) { if (r.a !== sel && r.b !== sel) continue; const to = r.a === sel ? r.b : r.a, z = r.zones.map(k => k.split(':')[0]), way = [...new Set(r.a === sel ? z : [...z].reverse())].filter(k => k !== 'plain'); const e = h('div.wm-road', h('div', h('b', { tip: `<b>${r.name || CASTLE[to].name}</b><br>${CASTLE[to].name}까지 ${r.days}일` }, CASTLE[to].name, h('em', `${r.days}일`)), way.map(k => h('i', { tip: `<b>${TERRAIN[k].name}</b> ${TERRAIN[k].desc}`, style: { backgroundImage: `url(/assets/icons/terrain-${k}.webp)` } })))); marks.append(e); roads.push({ e, line: roadLine(sel, to), u: .5, want: .5, o: 0, lean: 0, w: 0, off: true }); }
+    for (const r of ROADS) { if (r.a !== sel && r.b !== sel) continue; const to = r.a === sel ? r.b : r.a, z = r.zones.map(k => k.split(':')[0]), way = [...new Set(r.a === sel ? z : [...z].reverse())].filter(k => k !== 'plain'); const e = h('div.wm-road', h('div', h('b', { tip: `<b>${r.name || CASTLE[to].name}</b><br>${CASTLE[to].name}까지 ${r.days}일` }, CASTLE[to].name, h('em', `${r.days}일`)), way.map(k => h('i', { tip: `<b>${TERRAIN[k].name}</b> ${TERRAIN[k].desc}`, style: { backgroundImage: `url(${ASSETS}icons/terrain-${k}.webp)` } })))); marks.append(e); roads.push({ e, line: roadLine(sel, to), u: .5, want: .5, o: 0, lean: 0, w: 0, off: true }); }
     roads.t = 0;
   }
   // 길 표를 놓을 자리: 성, 이름표, 군대, 다른 표, 화면의 창과 겹치지 않는 곳. 창 밑에 깔리거나 이름표를 덮을 자리밖에 없으면 감춘다(날수는 출진 창에도 있다)

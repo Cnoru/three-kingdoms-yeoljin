@@ -13,6 +13,7 @@
 import { OFFICER } from '../../data/officers.js';
 import { ITEMS } from '../../data/world.js';
 import { who, ride } from './who.js';
+import { ASSETS } from '../../root.js';
 
 const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i])), DRAWN = id => id !== 'zhaoyun' && id !== 'caohong';   // 조운의 그림은 창을 들고 있고, 조홍은 제 그림이 없다
 const PLAIN = { halberd: 'spear', snake: 'spear', spear: 'spear', glaive: 'glaive', axe: 'glaive', bow: 'bow' }, might = i => (i.str || 0) + (i.lead || 0) * .6 + ((i.skill || 1) - 1) * 30, swift = i => (i.speed || 1) + ((i.hp || 1) - 1) * .3;
@@ -84,7 +85,7 @@ const memo = new Map(), once = (k, f) => { let p = memo.get(k); if (!p) { memo.s
 async function pixels(url, one) { const q = await fetch(url, { cache: 'no-cache' }); if (!q.ok) throw new Error(url + ' ' + q.status); const im = await createImageBitmap(await q.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = one?.[0] || im.width; c.height = one?.[1] || im.height; g.drawImage(im, 0, 0); im.close?.(); return { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }; }
 // 창에서 여러 보물을 짚어 볼 때 같은 몸을 다시 읽지 않게, 한 칸짜리 그림은 최근 것 열두 장을 들고 있는다
 const near = new Map(), peek = (url, one) => { if (!one) return pixels(url); let p = near.get(url); if (!p) { near.set(url, p = pixels(url, one)); p.catch(() => near.delete(url)); if (near.size > 12) near.delete(near.keys().next().value); } return p; };
-const DIR = '/assets/sprites/', book = () => once('book', async () => { const q = await fetch(DIR + 'gear.json', { cache: 'no-cache' }); if (!q.ok) throw new Error('gear.json ' + q.status); return q.json(); });
+const DIR = ASSETS + 'sprites/', book = () => once('book', async () => { const q = await fetch(DIR + 'gear.json', { cache: 'no-cache' }); if (!q.ok) throw new Error('gear.json ' + q.status); return q.json(); });
 async function parts(sheet, look, one) {
   const J = await book(), ids = !look.weapon ? [] : J.arms[look.weapon + '-draw'] ? [look.weapon, look.weapon + '-draw', 'sword'] : [look.weapon], pose = J.sheets[sheet]; if (!pose || ids.some(i => !J.arms[i])) throw new Error('조각이 없어요: ' + sheet);
   const [bare, orig, horse, ...A] = await Promise.all([look.weapon ? peek(DIR + sheet + '-bare.webp', one) : null, !look.weapon || pose.kind === 'bow' ? peek(DIR + sheet + '.webp', one) : null, peek(DIR + sheet + '-horse.webp', one), ...ids.map(i => once('arm ' + i, () => pixels(`${DIR}gear/${i}.webp`)))]);

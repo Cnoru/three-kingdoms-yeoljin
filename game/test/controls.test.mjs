@@ -150,7 +150,7 @@ describe('키와 설정', () => {
   test('처음 키는 겹치지 않고, 모두 우리말 이름과 묶음이 있다', () => { assert.equal(new Set(Object.values(KEYS)).size, Object.keys(KEYS).length); for (const k in KEYS) assert.ok(KEY_NAME[k], k); assert.deepEqual(KEY_GROUPS.flatMap(g => g[1]).sort(), Object.keys(KEYS).sort()); assert.ok(FIXED.length >= 4); for (const a of ['skill1', 'skill2', 'skill3', 'skill4']) assert.equal(KEYS[a], 'Key' + 'QWER'[+a[5] - 1]); assert.deepEqual([KEYS.first, KEYS.second], ['Digit1', 'Digit2']); assert.ok(!Object.values(KEYS).some(k => SLOW_KEYS.includes(k)), '느려진 동안의 명령과 겹치지 않는다'); });
   test('T로 장수를 바꾸던 때의 설정도 탈 없이 읽는다: 없어진 행동은 버리고, 3~7에 놓았던 키는 처음 키로 돌아가고, 바꿔 둔 다른 키는 그대로다', async () => {
     const had = globalThis.fetch, ls = globalThis.localStorage, saved = JSON.stringify({ v: 2, seats: [{ keys: { ...Object.fromEntries(Object.entries(KEYS).filter(([k]) => k !== 'first' && k !== 'second')), who: 'KeyG', lock: 'Digit6', speed: 'Digit7', attack: 'KeyT', stop: 'Digit9' } }], dist: 150 });
-    globalThis.fetch = async u => ({ ok: true, json: async () => u === '/save/' ? ['settings'] : JSON.parse(saved) }); globalThis.localStorage = { getItem: () => null, setItem() {} };
+    globalThis.fetch = async u => ({ ok: true, json: async () => u.endsWith('/save/') ? ['settings'] : JSON.parse(saved) }); globalThis.localStorage = { getItem: () => null, setItem() {} };
     try { const s = await loadSettings(), K = s.seats[0].keys; assert.ok(!('who' in K)); assert.deepEqual([K.first, K.second, K.lock, K.speed, K.attack, K.stop], ['Digit1', 'Digit2', 'KeyY', 'Tab', 'KeyT', 'Digit9']); assert.equal(new Set(Object.values(K)).size, Object.keys(K).length); assert.equal(s.dist, 150, '휠로 정한 거리'); } finally { globalThis.fetch = had; if (ls === undefined) delete globalThis.localStorage; else globalThis.localStorage = ls; }
   });
   test('옛 설정은 키와 조작 안내만 새것으로 바뀌고 나머지는 그대로다', () => {
@@ -160,7 +160,7 @@ describe('키와 설정', () => {
   });
   test('파일에서 읽으면 빠진 키와 이상한 커서 크기를 처음 값으로 채운다', async () => {
     const had = globalThis.fetch, ls = globalThis.localStorage, saved = JSON.stringify({ v: 2, seats: [{ keys: { attack: 'KeyG', 이상한것: 'KeyP' } }], cursor: 'huge' });
-    globalThis.fetch = async u => ({ ok: true, json: async () => u === '/save/' ? ['settings'] : JSON.parse(saved) }); globalThis.localStorage = { getItem: () => null, setItem() {} };
+    globalThis.fetch = async u => ({ ok: true, json: async () => u.endsWith('/save/') ? ['settings'] : JSON.parse(saved) }); globalThis.localStorage = { getItem: () => null, setItem() {} };
     try { const s = await loadSettings(); assert.equal(s.cursor, 'm'); assert.equal(s.seats[0].keys.attack, 'KeyG'); assert.equal(s.seats[0].keys.skill4, 'KeyR'); assert.ok(!('이상한것' in s.seats[0].keys)); assert.equal(defaults().v, 2); } finally { globalThis.fetch = had; if (ls === undefined) delete globalThis.localStorage; else globalThis.localStorage = ls; }
   });
 });
@@ -171,7 +171,7 @@ describe('커서', () => {
     const blocks = [css.match(/:root \{([\s\S]*?)\n\}/)[1], css.match(/cursize='l'\] \{([\s\S]*?)\n\}/)[1], css.match(/cursize='xl'\] \{([\s\S]*?)\n\}/)[1]], big = []; assert.equal(CURSORS.length, blocks.length);
     for (const b of blocks) for (const n of NAMES) {
       const v = new RegExp(`--c-${n}: (.*);`).exec(b)?.[1]; assert.ok(v, n); const L = [...v.matchAll(/image-set\(url\((\S+?)\) 1x, url\((\S+?)\) 2x\) (\d+) (\d+)/g)]; assert.equal(L.length, 2, n); assert.match(L[1][1], /-32\.png$/);
-      for (const [, a, b2, x, y] of L) { const A = fs.readFileSync(at(a)), B = fs.readFileSync(at(b2)), w = A.readUInt32BE(16), h = A.readUInt32BE(20); assert.equal(w, h); assert.equal(B.readUInt32BE(16), w * 2, a); assert.ok(w <= 128 && +x < w && +y < h, a); if (n === 'arrow' && a === L[0][1]) big.push(w); }
+      for (const [, a, b2, x, y] of L) { const A = fs.readFileSync(at('/src/ui/' + a)), B = fs.readFileSync(at('/src/ui/' + b2)), w = A.readUInt32BE(16), h = A.readUInt32BE(20); assert.equal(w, h); assert.equal(B.readUInt32BE(16), w * 2, a); assert.ok(w <= 128 && +x < w && +y < h, a); if (n === 'arrow' && a === L[0][1]) big.push(w); }
     }
     assert.ok(big[0] >= 40 && big[0] < big[1] && big[1] < big[2], big.join());
   });

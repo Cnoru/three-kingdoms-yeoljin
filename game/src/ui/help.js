@@ -24,6 +24,7 @@ import { LV_MAX, FOOT, ULT, menAt, pointsAt } from '../data/growth.js';
 import { TERRAIN, FACTIONS, CASTLES, START_YEAR, STARTS, WORLD, lookOf, useWorld } from '../data/world.js';
 import { sidesSay } from './starts.js';
 import { T } from '../world/const.js';
+import { ASSETS } from '../root.js';
 
 await new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./help.css', import.meta.url).href; l.onload = l.onerror = ok; document.head.append(l); }); await css('planpage.css');      // 밑그림의 작은 그림(.pl-mini)
 const JOBS = await import('../world/january.js').then(m => m.JOBS).catch(() => []), artPic = await import('./arts.js').then(m => m.artPic).catch(() => null);
@@ -34,7 +35,7 @@ const note = (art, title, ...text) => h('div.note', art, h('p', h('b', title), t
 const list = (title, ...items) => h('section.list', head(title), h('ul', items.filter(Boolean).map(t => h('li', phrase(t)))));
 const foot = t => h('p.foot.parch', phrase(t));
 // 이야기 그림은 파일이 있을 때만 자리를 차지한다
-const banner = file => { const e = h('div.banner'); have(`/assets/events/${file}.webp`).then(im => { if (im) { e.style.backgroundImage = `url("${im.src}")`; e.classList.add('on'); } }); return e; };
+const banner = file => { const e = h('div.banner'); have(`${ASSETS}events/${file}.webp`).then(im => { if (im) { e.style.backgroundImage = `url("${im.src}")`; e.classList.add('on'); } }); return e; };
 const troops = l => l.map(k => TROOP[k].short).join(', ');
 const keysOf = p => ({ ...KEYS, ...p.ctx.settings?.seats?.[p.ctx.settings?.seat || 0]?.keys });
 // 아직 만나지 못한 사람은 얼굴과 무장기를 감춘다. 천하가 없으면 처음에 어디에도 속하지 않은 사람이다

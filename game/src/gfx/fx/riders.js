@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { F, MAN, Pool, material, rnd } from './core.js';
 import { VH, FH } from './glsl.js';
 import { loadTexture } from '../gfx.js';
+import { ASSETS } from '../../root.js';
 
 const VERT = VH + /* glsl */`attribute vec4 i0,i1,i2; uniform vec4 uCell,uFrames; uniform float uStretch; varying vec2 vU,vQ; varying vec4 vT; varying float vF; flat varying float vR;
 void main(){ float t=uT-i0.w,run=i2.x/i1.z,k=t/(run+.30); vU=vQ=vec2(0.); vT=vec4(0.); vF=vR=0.; if(t<0.||k>=1.){ gl_Position=NOWHERE; return; }
@@ -23,9 +24,9 @@ void main(){ vec2 px=1./(uFrames.zw*vec2(512.,340.)); float gh=vT.z; vec4 t=text
 export class Riders {
   constructor(scene, cap = 96) { this.ok = false; this.u = { uRider: { value: null }, uCell: { value: new THREE.Vector4(1, 1, .5, 0) }, uFrames: { value: new THREE.Vector4(1, 2, 3, 3) } }; this.pool = new Pool(cap, 3, new THREE.PlaneGeometry(1, 1)).attach(material({ vert: VERT, frag: FRAG, uniforms: this.u }), 32, scene); }
   // 기병 그림판과 그 칸의 크기를 읽는다
-  async load(path = '/assets/sprites/', name = 'u-cavalry') {
+  async load(path = ASSETS + 'sprites/', name = 'u-cavalry') {
     let j = null, first = 0, n = 0; const get = async u => { try { const q = await fetch(u, { cache: 'no-cache' }); return q.ok ? await q.json() : null; } catch { return null; } };
-    j = await get('/assets/body/rush.json'); let t = j && await loadTexture('/assets/body/rush.webp', { repeat: false, aniso: 4 }); if (t) n = j.cols; else { j = (await get(path + 'sheets.json'))?.[name]; first = 1; n = 2; t = j && await loadTexture(`${path}${name}.webp`, { repeat: false, aniso: 4 }); } this.u.uRider.value = t || F.uRamp.value; if (!t) return; const m = MAN * 1.4 / j.body; this.u.uCell.value.set(j.cw * m, j.ch * m, j.ax * m, (j.ch - j.ay) * m); this.u.uFrames.value.set(first, n, j.cols, j.rows); this.ok = true;
+    j = await get(ASSETS + 'body/rush.json'); let t = j && await loadTexture(ASSETS + 'body/rush.webp', { repeat: false, aniso: 4 }); if (t) n = j.cols; else { j = (await get(path + 'sheets.json'))?.[name]; first = 1; n = 2; t = j && await loadTexture(`${path}${name}.webp`, { repeat: false, aniso: 4 }); } this.u.uRider.value = t || F.uRamp.value; if (!t) return; const m = MAN * 1.4 / j.body; this.u.uCell.value.set(j.cw * m, j.ch * m, j.ax * m, (j.ch - j.ay) * m); this.u.uFrames.value.set(first, n, j.cols, j.rows); this.ok = true;
   }
   // 한 떼가 달린다. L: [[x, z, 달릴 거리, 크기], …], (dx, dz) 쪽으로 v(m/s). 먼 것부터 그리고, 잔상(ghosts)은 모두 몸보다 먼저 그린다. row는 천의 색띠, skin -1이면 말과 갑옷까지 그 색띠로 칠하고, -2면 검은 쇠갑옷에 천만 그 색띠다
   herd(t, L, dx, dz, v, row = 1, ghosts = 2, skin = 0) { if (!this.ok) return; const S = L.map(() => rnd()), I = L.map((_, i) => i).sort((a, b) => L[a][1] - L[b][1]); for (let g = ghosts; g >= 0; g--) for (const i of I) this.put(t, L[i][0], L[i][1], dx, dz, v, L[i][2], L[i][3], row, S[i], g || skin); }

@@ -14,6 +14,7 @@ import { CASTLE } from '../../data/world.js';
 import { LAND } from './geo.js';
 import { worldMaterial } from './air.js';
 import { UI, Swarm, canvas, picture, near, clamp, soft, lin, LIN, rest } from './layer.js';
+import { ASSETS } from '../../root.js';
 
 const DUST = lin('#d6bd92');
 
@@ -30,7 +31,7 @@ export const kindOf = (id, size) => (CASTLE[id]?.gate ? 'gate-' + (GATE[id] || '
 export const sizeOf = (w, id) => (LAND ? w?.popOf?.(id)?.size ?? (CASTLE[id]?.big ? 2 : CASTLE[id]?.pop < 1e5 ? 0 : 1) : null);
 export const artOf = (id, w) => { const k = kindOf(id, sizeOf(w, id)); return KIND[k].art || k; };
 const CW = 656, CH = 528, COLS = 3, ROWS = 3, MW = CW / 2, MH = CH / 2, CITY = ['capital', 'mid', 'small', 'south', 'west', 'yungjung'], bare = k => k === 'pass' || k.startsWith('gate');      // bare: 바위 사이의 성문. 물이 없고 발밑이 얕다
-const url = k => (k === 'yungjung' ? '/assets/world/place-yungjung.webp' : `/assets/world/city-${k}.webp`);
+const url = k => (k === 'yungjung' ? ASSETS + 'world/place-yungjung.webp' : `${ASSETS}world/city-${k}.webp`);
 export async function loadCityArt(onStep) {
   const cv = canvas(CW * COLS, CH * ROWS), g = cv.getContext('2d', { willReadFrequently: true }), cells = {}, mask = new Uint8Array(MW * COLS * MH * ROWS * 4); g.imageSmoothingQuality = 'high'; let done = 0; const NAMES = [...CITY, ...(LAND ? ['gate-east', 'gate-rock', 'gate-north'] : ['pass'])], pics = await Promise.all(NAMES.map(k => picture(url(k)).then(p => { onStep?.(++done / NAMES.length * .8); return p; })));
   for (let i = 0; i < NAMES.length; i++) {

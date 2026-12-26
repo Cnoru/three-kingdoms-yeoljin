@@ -6,13 +6,14 @@
 import './game/net.js';
 import { initKit, warmParts, useSound, toast, ask, hideTip, restTip } from './ui/kit.js';
 import { initFeel, steady } from './ui/feel.js';
-import { loadSettings, saveSettings, writeSave, autoSave, readSave, listSaves, SLOTS, fresh as newAuto, lastWords } from './game/store.js';
+import { loadSettings, saveSettings, writeSave, autoSave, readSave, listSaves, files, onDisk, SLOTS, fresh as newAuto, lastWords } from './game/store.js';
 import { initCursor, cursorSize } from './ui/cursor.js';
 import { cover, uncover, warm as warmWipe } from './game/wipe.js';
 import { alone, watchServer, watchGfx } from './game/guard.js';
 import { Fight } from './game/fight.js';
 import { Gfx } from './gfx/gfx.js';
 import { FACTIONS, CASTLES } from './data/world.js';
+import { ASSETS, LOCAL } from './root.js';
 // 화면을 처음 여는 순간의 멈칫(0.2~0.5초)은 그래픽카드가 그 화면의 그리는 방식을 준비하는 시간이다. 불러오기 화면이 덮고 있는 동안 처음 화면에서 갈 수 있는 곳을 보이지 않게(0.004) 한 번씩 열어 둔다
 async function dress() {
   const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true'); box.style.cssText = 'position:fixed;inset:0;z-index:100;opacity:.004;overflow:hidden;contain:strict;pointer-events:none'; document.body.append(box);
@@ -21,7 +22,7 @@ async function dress() {
   box.remove();
 }
 // 큰 그림은 첫 화면 전에 미리 읽고 풀어 둔다. 화면을 여는 순간에 하면 그만큼 멈춘다
-const warmMap = async () => { const { have } = await import('./ui/worldink.js'); await Promise.all(['events/january', 'events/council', 'events/captive', 'events/march'].map(k => have(`/assets/${k}.webp`).then(im => im?.decode?.()).catch(() => 0))); };
+const warmMap = async () => { const { have } = await import('./ui/worldink.js'); await Promise.all(['events/january', 'events/council', 'events/captive', 'events/march'].map(k => have(`${ASSETS}${k}.webp`).then(im => im?.decode?.()).catch(() => 0))); };
 import { OFFICER } from './data/officers.js';
 
 const Q = new URLSearchParams(location.search), host = document.getElementById('ui'), canvas = document.getElementById('game');
@@ -61,9 +62,9 @@ function applySettings() { const s = app.settings; cursorSize(s.cursor); app.sou
 // ── 저장
 function head(note) { const w = app.world, s = w.s; return { id: s.seed, lord: s.player, lordName: FACTIONS[s.player]?.lord ? OFFICER[FACTIONS[s.player].lord]?.name : '', year: s.year, month: s.month, day: s.day == null ? 0 : s.day % 30 + 1, castles: CASTLES.filter(c => !c.gate && s.castles[c.id]?.f === s.player).length, map: s.map, all: CASTLES.filter(c => !c.gate).length, note }; }
 // 파일은 있는데 읽지 못해 목록(list)에서 빠진 저장의 수. 처음 화면이 한 줄로 알려 준다
-async function lostSaves(list) { try { const r = await fetch('/save/'), on = r.ok ? await r.json() : []; return on.filter(n => SLOTS.includes(n) && !list.some(x => x.slot === n)).length; } catch { return 0; } }
+async function lostSaves(list) { return [...await files()].filter(n => SLOTS.includes(n) && !list.some(x => x.slot === n)).length; }
 const snapshot = (note = '') => ({ head: head(note), world: app.world.save(), battle: app.inBattle || null });
-async function auto(note) { if (!app.world || app.gone) return; let ok = false; try { ok = await autoSave(snapshot(note)); } catch (e) { console.warn(e); } if (!ok && !app._noFile) { app._noFile = true; toast('저장 파일을 쓰지 못함. 게임을 껐다가 다시 켜야 함', 'bad'); } if (ok) app._noFile = false; }
+async function auto(note) { if (!app.world || app.gone) return; let ok = false; try { ok = await autoSave(snapshot(note)); } catch (e) { console.warn(e); } if (!ok && !app._noFile) { app._noFile = true; toast(onDisk() ? '저장 파일을 쓰지 못함. 게임을 껐다가 다시 켜야 함' : '브라우저에 저장하지 못함. 비밀 창이거나 저장할 자리가 모자람', 'bad'); } if (ok) app._noFile = false; }
 // 창을 그냥 닫아도 지도에서 한 일이 남는다
 const last = () => { const w = app.world; if (w && !app.gone && !app.fight && !['won', 'lost'].includes(w.s.phase)) try { lastWords(snapshot('창을 닫을 때')); } catch (e) { console.warn(e); } }; addEventListener('pagehide', last);
 // 이 창에서 더 하지 않을 때: 저장하고 멈춘다. 뒤에 다른 창이 쓴 저장을 덮지 않는다
@@ -161,6 +162,10 @@ async function direct() {
   if (Q.has('world') && (Q.has('map') || FACTIONS[Q.get('world') || 'liu']?.lord)) { const { World } = await import('./world/world.js'); app.world = World.create({ lord: Q.get('world') || 'liu', map: Q.get('map') || undefined, difficulty: +(Q.get('diff') || 1), seats: app.settings.seats.map(s => ({ name: s.name })), seed: +(Q.get('seed') || 7) }); await campaign(); }
 }
 
+// 웹에서는 처음 한 번 그림과 소리를 내려받느라 오래 걸린다. 멈춘 것으로 보이지 않게 받은 양을 알려 준다. 이미 받아 둔 것은 세지 않으므로 다음부터는 뜨지 않는다
+const FIRST = 90;   // 첫 전투까지 모두 받으면 이만큼(MB)
+function tellLoad(say) { let got = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) got += e.transferSize; }).observe({ type: 'resource', buffered: true }); return setInterval(() => { if (got > 3e6) say(`처음 한 번만 내려받는 중 · ${Math.min(FIRST, Math.round(got / 1e6))}MB / 약 ${FIRST}MB`); }, 300); }
+
 // ── 준비와 매 프레임
 async function boot() {
   app.settings = await loadSettings(); initCursor(app.settings.cursor); const kit = initKit(); /* 가림막 뒤에서 미리 열어 볼 창들도 여기서 한꺼번에 부른다. 하나씩 부르면 첫 화면이 5초 넘게 늦다 */ for (const n of ['title', 'newgame', 'practice', 'lab', 'book', 'help', 'january']) load(n).catch(() => { delete mods[n]; }); initFeel(host, null, app.settings); app.gfx = new Gfx(canvas, { quality: app.settings.quality }); app._q = app.settings.quality;
@@ -168,7 +173,7 @@ async function boot() {
   let was = performance.now(), bad = 0; const loop = now => { requestAnimationFrame(loop); if (app.gone) return; const dt = Math.min(.1, (now - was) / 1000); was = now; try { const v = app.view; if (v) { app.fight?.tick(dt); v.update(dt); app.gfx.render(dt); } for (const s of app.stack) s.hd?.update?.(dt); bad = 0; } catch (e) { if (app._err !== e.message) { app._err = e.message; console.error(e); } if (++bad === 90 && app.fight) { app.fight.stop('title'); toast('문제가 생겨 처음 화면으로 돌아옴. 저장한 내용은 그대로 있음', 'bad'); } } }; requestAnimationFrame(loop);
   watchServer(() => { if (app.view?.r) app.fight?.ctl.togglePause(true); }); watchGfx(canvas, () => { leave(); wait('화면을 다시 켜는 중'); });
   // 병사와 말을 만드는 일은 오래 걸린다. 지도가 움직이는 동안 하면 화면이 끊기므로 첫 화면을 열기 전에 다 해 둔다
-  const say = t => { const m = document.getElementById('bootmsg'); if (m) m.textContent = t; }; say('병사들을 불러 모으는 중'); await new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0))); warmWipe(); await within(kit, 12000); const parts = warmParts().then(() => (Q.has('fight') || Q.has('world') || Q.has('lab') ? 0 : dress())).catch(e => console.warn(e)); await within(warmMap().catch(() => 0), 10000); await within(stage().then(s => s.chars.body && import('./gfx/body/still.js').then(m => m.warm(s.chars.body))).catch(e => console.warn(e)), 40000); await within(parts, 10000); say(''); try { sessionStorage.removeItem('again'); } catch { /* 비밀 창 */ }
+  const say = t => { const m = document.getElementById('bootmsg'); if (m) m.textContent = t; }; say('병사들을 불러 모으는 중'); const told = LOCAL ? 0 : tellLoad(say); await new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0))); warmWipe(); await within(kit, 12000); const parts = warmParts().then(() => (Q.has('fight') || Q.has('world') || Q.has('lab') ? 0 : dress())).catch(e => console.warn(e)); await within(warmMap().catch(() => 0), 10000); await within(stage().then(s => s.chars.body && import('./gfx/body/still.js').then(m => m.warm(s.chars.body))).catch(e => console.warn(e)), 40000); await within(parts, 10000); clearInterval(told); say(''); try { sessionStorage.removeItem('again'); } catch { /* 비밀 창 */ }
   // 불러오기 화면은 첫 화면이 다 그려진 뒤에 reveal이 걷는다. 다른 창이 열려 있어 물어볼 때는 먼저 걷는다
   window.__booted = 1; const late = setTimeout(() => wait(''), 900); setTimeout(() => { (1234).toLocaleString('ko-KR'); const map = () => (app.fight ? setTimeout(map, 1000) : load('map').catch(() => { delete mods.map; })); map(); for (const n of ['january', 'prebattle', 'planpage', 'arts', 'pick', 'hud', 'result', 'captive', 'ending', 'saves', 'settings', 'help', 'book', 'news', 'march', 'castle']) load(n).catch(() => { delete mods[n]; }); load('newgame').then(m => m.warm?.()).catch(e => console.warn(e)); }, 1500); if (!await alone(leave)) return; clearTimeout(late); if (Q.has('fight') || Q.has('world') || Q.has('lab')) await direct().catch(e => e === JUMP ? 0 : rescue(e)); await start();
 }

@@ -9,8 +9,9 @@ import { GU, paintMaterial } from '../paint.js';
 import { X0, X1, Z0, Z1, W, EZ, HALF, HAZE, GRID, zx } from './land.js';
 import { SOIL } from './season.js';
 import { clamp, smooth, loadTex, lin, once } from './util.js';
+import { ASSETS } from '../../root.js';
 
-const MX = X1 - X0, MZ = Z1 - Z0, TEX = '/assets/tex/';
+const MX = X1 - X0, MZ = Z1 - Z0, TEX = ASSETS + 'tex/';
 export const EDGES = [X0, -HALF, ...[-1, 0, 1, 2, 3].map(i => zx(i) + W * 1.5), X1];     // 구역의 경계(바깥 둘까지 일곱)
 export const OM = 2.128;                 // 무늬와 잡음을 읽을 때 1m를 몇으로 보는가(붓결의 크기)
 // 무늬가 물감 위에 얼마나 드러나는가

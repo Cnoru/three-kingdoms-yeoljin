@@ -14,11 +14,12 @@ import { FACTIONS } from '../../data/world.js';
 import { worldMaterial } from './air.js';
 import { PREMUL, Swarm, canvas, lin, near, CPU } from './layer.js';
 import { DOM, SITES } from './geo.js';
+import { ASSETS } from '../../root.js';
 
 const FACE = [['', "'East Sea Dokdo', 'Song Myung', 'Batang', serif"], ['700 ', "'Gowun Batang', 'Batang', serif"]];                      // 크게 쓰는 붓글씨와, 작게 써도 읽히는 글씨
 export const nameOf = f => (FACTIONS[f]?.name || '').replace(/군$/, '');
 export async function brush(text) {
-  if (![...document.fonts].some(f => /East Sea Dokdo/.test(f.family))) document.fonts.add(new FontFace('East Sea Dokdo', "url(/assets/fonts/east-sea-dokdo-korean-400.woff2) format('woff2')", { display: 'swap' }));
+  if (![...document.fonts].some(f => /East Sea Dokdo/.test(f.family))) document.fonts.add(new FontFace('East Sea Dokdo', `url(${ASSETS}fonts/east-sea-dokdo-korean-400.woff2) format('woff2')`, { display: 'swap' }));
   await Promise.race([document.fonts.load("96px 'East Sea Dokdo'", text).catch(() => null), new Promise(r => setTimeout(r, 4000))]);
 }
 

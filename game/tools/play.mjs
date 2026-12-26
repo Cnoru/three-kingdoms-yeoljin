@@ -11,6 +11,7 @@
 //   await g.key('KeyC');  await g.mouse('move', 900, 500);  await g.shot('이름');  await g.eval('app.world.s.year');
 //   console.log(await g.names(), await g.fps(1500), await g.text());  await g.end();   콘솔 문제를 모두 알려 주고 닫는다
 // 저장은 잠깐 쓰는 폴더에 한다(진짜 저장 폴더 game/saves를 건드리지 않는다). 저장을 이어 쓰려면 saves: 폴더.
+// 웹에 올린 게임을 눌러 보려면 환경 변수 SAMGUKJI_AT에 그 주소를 적는다(https://이름.github.io/저장소/game/). 그때는 서버를 띄우지 않는다
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { openPage } from './shot.mjs';
 import { startServer } from './serve.mjs';
@@ -19,7 +20,7 @@ export const sleep = ms => new Promise(r => setTimeout(r, ms));
 const FIND = `(t,exact)=>{const all=[...document.querySelectorAll('button,[role=button],.pick,.tab,[tabindex="0"],a,input[type=checkbox],label')].filter(e=>e.getClientRects().length&&!e.closest('[inert]')); const f=e=>(e.innerText||e.value||e.getAttribute('aria-label')||'').replace(/\\s+/g,' ').trim(); return all.find(e=>f(e)===t)||(!exact&&all.find(e=>f(e).includes(t)))||null}`;
 
 export async function start(q = '', { w = 1920, h = 1080, name = 'p', out, saves, limit = 170, root } = {}) {
-  const dir = saves || fs.mkdtempSync(path.join(os.tmpdir(), 'tk-play-')), srv = await startServer(0, { saves: dir, ...(root ? { root: path.resolve(root) } : {}) }), page = await openPage(srv.url + '/' + q, { w, h });
+  const dir = saves || fs.mkdtempSync(path.join(os.tmpdir(), 'tk-play-')), at = process.env.SAMGUKJI_AT, srv = at ? { url: at.replace(/\/$/, ''), close() {} } : await startServer(0, { saves: dir, ...(root ? { root: path.resolve(root) } : {}) }), page = await openPage(srv.url + '/' + q, { w, h });
   const folder = path.join(out || path.join(os.tmpdir(), 'tk-shots'), name), t0 = Date.now(); let n = 0, ended = false; fs.mkdirSync(folder, { recursive: true });
   const g = {
     page, srv, dir, sleep, eval: js => page.eval(js), until: (js, ms = 20000) => page.until(js, ms), key: (c, t, hold) => page.key(c, t, hold), mouse: (...a) => page.mouse(...a), fps: ms => page.fps(ms),

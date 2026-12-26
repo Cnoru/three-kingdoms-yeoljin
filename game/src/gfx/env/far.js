@@ -8,9 +8,10 @@ import * as THREE from 'three';
 import { paintMaterial } from '../paint.js';
 import { loadTex, once } from './util.js';
 import { Z0 } from './land.js';
+import { ASSETS } from '../../root.js';
 
 const TOP = { day: '#7fa6c0', dawn: '#a9b0bd', dusk: '#6f6488', storm: '#5f6c74', snow: '#a9b9c9' }, HILL = { day: '#4f7480', dawn: '#7c7486', dusk: '#5b4668', storm: '#4a585e', snow: '#8497aa' }, pics = {};
-const picture = k => pics[k] ||= fetch(`/assets/field/bd-${k}.webp`, { method: 'HEAD' }).then(r => r.ok ? loadTex(`/assets/field/bd-${k}.webp`, { srgb: true, aniso: 4 }) : null).then(t => { if (t) { t.wrapS = THREE.MirroredRepeatWrapping; t.userData = { keep: true }; } return t; }).catch(() => null);
+const picture = k => pics[k] ||= fetch(`${ASSETS}field/bd-${k}.webp`, { method: 'HEAD' }).then(r => r.ok ? loadTex(`${ASSETS}field/bd-${k}.webp`, { srgb: true, aniso: 4 }) : null).then(t => { if (t) { t.wrapS = THREE.MirroredRepeatWrapping; t.userData = { keep: true }; } return t; }).catch(() => null);
 
 export class Far {
   constructor() {

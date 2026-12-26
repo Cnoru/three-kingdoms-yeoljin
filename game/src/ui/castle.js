@@ -14,6 +14,7 @@ import { TOME_TIP } from './bookparts.js';
 import { popBar, policyChooser, stateChip, bondBar } from './realmparts.js';
 import { lookOf } from '../data/world.js';
 import * as R from './worldread.js';
+import { ASSETS } from '../root.js';
 
 // 장수 한 사람: 얼굴과 체력 막대, 레벨. 지쳤으면 나설 수 있을 때까지의 날수, 적장이면 버릇, 길 위의 우리 장수면 이끄는 병사(men). arts를 주면 찍을 포인트가 구슬로 보인다
 export function person(w, id, o = {}) {
@@ -92,7 +93,7 @@ export function openCastle(host, api, id, armyId) {
   function folk(ids, o) { const many = ids.length > 10; return h('div.w-folk' + (many ? '.many' : ''), ids.map(x => person(w, x, { ...o, ...(many ? { w: '4.5rem' } : {}), ...(o.led ? { men: o.led[x] || 0 } : {}) }))); }
   function big(g, v, sub, t) { return h('div', { tip: t }, mic(g), h('div', h('b', v), h('small', sub))); }
   function gauge(g, k, v, c, t) { return h('div.w-gauge', { tip: t }, ico(g, '2.1rem'), h('div', h('p', h('span', k), h('b', String(Math.round(v))), h('small', '/100')), bar(v / 100, c, { h: '.5rem' }))); }
-  function way(n) { const f = w.s.castles[n.id].f, z = ROADS[n.road].zones.map(x => x.split(':')[0]).filter((x, i, a) => x !== 'plain' && a.indexOf(x) === i); return h('button.w-way', { type: 'button', 'data-feel': 'open', style: { '--fc': lookOf(f).color }, onclick: () => api.pick(n.id) }, flagOf(f), h('span', h('b', CASTLE[n.id].name), h('small', R.whose(w, n.id))), h('span.lands', z.map(x => h('i', { tip: `<b>${TERRAIN[x].name}</b> ${TERRAIN[x].desc}`, style: { backgroundImage: `url("/assets/icons/terrain-${x}.webp")` } }))), h('span.days', `${n.days}일`)); }
+  function way(n) { const f = w.s.castles[n.id].f, z = ROADS[n.road].zones.map(x => x.split(':')[0]).filter((x, i, a) => x !== 'plain' && a.indexOf(x) === i); return h('button.w-way', { type: 'button', 'data-feel': 'open', style: { '--fc': lookOf(f).color }, onclick: () => api.pick(n.id) }, flagOf(f), h('span', h('b', CASTLE[n.id].name), h('small', R.whose(w, n.id))), h('span.lands', z.map(x => h('i', { tip: `<b>${TERRAIN[x].name}</b> ${TERRAIN[x].desc}`, style: { backgroundImage: `url("${ASSETS}icons/terrain-${x}.webp")` } }))), h('span.days', `${n.days}일`)); }
 
   function army() {
     const a = w.s.armies.find(x => x.id === armyId); if (!a) return; const lead = R.headOf(w, a), mine = a.f === w.s.player, F = FACTIONS[a.f], goal = R.goalOf(a), path = R.pathOf(a), via = path.slice(1, -1), name = x => CASTLE[x].name, aim = !mine && a.kind === 'attack' && !a.meet && w.s.castles[goal].f === w.s.player, z = a.road >= 0 ? R.roadZones(a.road, a.from) : null, bar_ = R.blocksUs(w, a), mt = mine || aim || bar_ ? R.meetOf(w, a) : null, hits = mine && a.kind !== 'retreat' && !a.meet && !a.prey && w.s.castles[goal].f !== w.s.player, prey = R.preyOf(w, a), H = !mine && a.kind === 'retreat' ? R.huntersOf(w, a.id) : [], hunt = H[0]?.meet ? H[0] : null, grab = R.grabOf(w, a);   // grab: 쫓는 적을 따라잡는 날   bar_: 성을 치러 오는 것이 아니라 우리 길만 막으러 나온 부대

@@ -10,6 +10,7 @@ import { FACTIONS, CASTLE, CASTLES, ROADS, TERRAIN, ITEMS, START_YEAR, lookOf } 
 import * as SK from '../data/skills.js';
 import { ico, glyph, svg, have, flagSvg } from './worldink.js';
 import { paintScene } from './worldpaint.js';
+import { ASSETS } from '../root.js';
 
 export const ITEM = Object.fromEntries(ITEMS.map(x => [x.id, x]));
 export { OFFICER, OFFICERS, TROOP, HABIT, HAN, SWORN, FRIENDS, FACTIONS, CASTLE, CASTLES, ROADS, TERRAIN, ITEMS };
@@ -57,7 +58,7 @@ export function enter(e, el, go) {
 // ── 배경 그림: 그림 파일(assets/events)이 있으면 천천히 떠오르고, 없으면 그 자리에서 그린다 ──────────
 export function scene(kind, o = {}) {
   const e = h('div.w-scene' + (o.cls ? '.' + o.cls : ''), { 'aria-hidden': 'true' }), put = c => { const n = c.cloneNode(); if (c.getContext) { n.getContext('2d').drawImage(c, 0, 0); } n.className = 'w-pic'; e.append(n); return n; };
-  have(`/assets/events/${kind}.webp`).then(async im => { if (im) await im.decode?.().catch(() => 0); if (o.gone?.()) return; const n = put(im || paintScene(o.alt || kind)); if (im) n.alt = ''; n.classList.add('in'); }); return e;
+  have(`${ASSETS}events/${kind}.webp`).then(async im => { if (im) await im.decode?.().catch(() => 0); if (o.gone?.()) return; const n = put(im || paintScene(o.alt || kind)); if (im) n.alt = ''; n.classList.add('in'); }); return e;
 }
 
 // ── 장수 ───────────────────────────────────────────────
@@ -102,7 +103,7 @@ export const line = (g, name, value, o = {}) => h('div.w-line' + (o.cls ? '.' + 
 export const flagOf = (f, han) => { const c = lookOf(f), e = flagSvg(c.color, c.dark, han ?? c.flag, { ink: c.ink }); e.classList.add('w-flag'); return e; };
 
 // 땅 그림. 칸을 가득 채운다. 그림이 없으면 그 땅의 표시
-export function land(t) { const e = h('div.w-scape.t-' + t, { 'aria-hidden': 'true' }, glyph('terrain-' + t)); have(`/assets/icons/terrain-${t}.webp`).then(im => { if (!im) return; const n = im.cloneNode(); n.alt = ''; n.draggable = false; e.replaceChildren(n); }); return e; }
+export function land(t) { const e = h('div.w-scape.t-' + t, { 'aria-hidden': 'true' }, glyph('terrain-' + t)); have(`${ASSETS}icons/terrain-${t}.webp`).then(im => { if (!im) return; const n = im.cloneNode(); n.alt = ''; n.draggable = false; e.replaceChildren(n); }); return e; }
 // ── 땅: 다섯 구역 띠 ────────────────────────────────────────
 // zones [{terrain, up}] 왼쪽부터. o: { sides 언덕에 서는 쪽의 이름 둘, start: 2, big }
 export function strip(zones, o = {}) {

@@ -10,6 +10,7 @@
 //   paintMaterial({ uniforms, vertex, fragment, ... })   세 가지를 이어 붙인 ShaderMaterial
 // 색은 모두 선형(linear) 값이다. 마지막에 gfx.js가 화면색으로 바꾼다. x 오른쪽, y 위, z 보는 사람 쪽. 단위는 m
 import * as THREE from 'three';
+import { ASSETS } from '../root.js';
 
 const v2 = (x, y) => new THREE.Vector2(x, y), v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 export const GU = {
@@ -82,5 +83,5 @@ export function paintMaterial({ uniforms = {}, vertex, fragment, marks = false, 
   return new THREE.ShaderMaterial({ uniforms: { ...GU, ...uniforms }, ...(defines ? { defines } : {}), vertexShader: PAINT + vertex, fragmentShader: PAINT + (marks ? MARKS : '') + fragment, ...o });
 }
 // 잡음 그림을 읽는다. 다른 재질을 만들기 전에 한 번 기다린다(main.js의 불러오기 단계)
-let wait; export const loadPaint = () => wait ||= fetch('/assets/tex/noise.bin').then(r => { if (!r.ok) throw new Error('noise.bin'); return r.arrayBuffer(); }).catch(() => { console.warn('그림을 못 읽었어요: noise.bin'); return new Uint8Array(256 * 256 * 4).fill(128).buffer; }).then(b => {
+let wait; export const loadPaint = () => wait ||= fetch(ASSETS + 'tex/noise.bin').then(r => { if (!r.ok) throw new Error('noise.bin'); return r.arrayBuffer(); }).catch(() => { console.warn('그림을 못 읽었어요: noise.bin'); return new Uint8Array(256 * 256 * 4).fill(128).buffer; }).then(b => {
   const t = new THREE.DataTexture(new Uint8Array(b), 256, 256, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; GU.uNoise.value = t; return t; });

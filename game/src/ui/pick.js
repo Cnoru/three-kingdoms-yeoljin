@@ -24,6 +24,7 @@ import { menText } from './arts.js';
 import { Row, thumb, kindsSay, planName, sameAs } from './plancards.js';
 import { warm as warmNames } from './versus.js';
 import { seatsOf } from '../game/hands.js';
+import { ASSETS } from '../root.js';
 
 const ONE = ['', '한', '두', '세', '네', '다섯'], GO = RULES.VIGOR_GO ?? .6, DAY = RULES.VIGOR_DAY ?? 1 / 150;
 const nameOf = o => o?.name || OFFICER[o?.id]?.name || '장수', low = (v, a, b) => Math.max(a, Math.min(b, v)), lower = s => josa(s, '이/가'), full = c => c.full || c.troops || 1, life = c => low(c.hp / (c.off.hpMax || 200), 0, 1), pct = v => Math.max(1, Math.round(v * 100)) + '%', set = (e, c, on) => e.classList.toggle(c, !!on), mean = v => v.reduce((a, x) => a + x, 0) / v.length;
@@ -128,7 +129,7 @@ class Pick {
     return this.box = win(`${P.ORDINAL[n] || n + '번째'} 판`, { han: '出戰', cls: 'pk-win', veil: false, label: '다음에 나설 장수 고르기' },
       h('header.pk-top', h('div.pk-news', h('b', a), two ? h('span.two', two) : null, h('span', line), sub ? h('small', sub) : null), h('div.pk-front', this.strip.el, h('div.ends', endsOf(this.b).map(t => h('span', t)))), h('div.pk-turn' + (who === '적이 먼저' ? '.foe' : who === '서로 모르게' ? '.blind' : ''), h('b', who), h('p', phrase(why)))),
       h('section.pk-left', h('div.pk-hd', head('나설 장수', this.need > 1 ? '두 명이 함께 나섬. 숫자는 전투에서 그 장수를 고르는 키' : null), ks(this.per > 1 ? '옮기기' : '장수', 'ArrowLeft', 'ArrowRight'), this.per > 1 ? ks('고르기', 'Space') : null), row, h('div.pk-hd', head('진'), ks('고르기', 'ArrowUp', 'ArrowDown'), button('진 짜기', () => this.draft(), { key: 'KeyF', feel: 'open', slim: true, tip: '부대마다 자리와 대열과 병종을 정함' })), this.plans.el, this.fdEl = h('p.pk-fd')),
-      h('section.pk-mid', this.oddEl, h('div.pk-land', { style: { backgroundImage: `linear-gradient(90deg, rgba(14, 9, 6, .92) 8%, rgba(14, 9, 6, .5) 62%, rgba(14, 9, 6, .28)), url("/assets/icons/terrain-${this.zone.terrain}.webp")` } }, h('b', T.name), h('small', phrase(dot(T.desc)))), this.hintEl, this.skEl), this.enemy(), h('footer.pk-act', this.menuB, this.go));
+      h('section.pk-mid', this.oddEl, h('div.pk-land', { style: { backgroundImage: `linear-gradient(90deg, rgba(14, 9, 6, .92) 8%, rgba(14, 9, 6, .5) 62%, rgba(14, 9, 6, .28)), url("${ASSETS}icons/terrain-${this.zone.terrain}.webp")` } }, h('b', T.name), h('small', phrase(dot(T.desc)))), this.hintEl, this.skEl), this.enemy(), h('footer.pk-act', this.menuB, this.go));
   }
   // ── 진 ── 나서는 장수와 병사는 지금 고른 대로
   who() { return this.sel.map(i => this.C.find(c => c.i === i)).filter(Boolean).map(c => ({ id: c.off.id, troop: c.off.troop, men: c.troops, post: this.post[c.i] || postIs(c.off), form: c.off.form })); }

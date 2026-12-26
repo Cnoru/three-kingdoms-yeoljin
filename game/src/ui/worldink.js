@@ -9,6 +9,7 @@
 import { CASTLES } from '../data/world.js';
 import { iconUrl, hj } from './kit.js';
 import { mic, gilt } from './mapicons.js';
+import { ASSETS } from '../root.js';
 
 const NS = 'http://www.w3.org/2000/svg', K = '#160c06';
 export const svg = (inner, vb = '0 0 32 32', cls = '') => { const e = document.createElementNS(NS, 'svg'); e.setAttribute('viewBox', vb); if (cls) e.setAttribute('class', cls); e.setAttribute('aria-hidden', 'true'); e.innerHTML = inner; return e; };
@@ -101,14 +102,14 @@ export function ico(name, w = '2.4rem', alt) {
 let kinds; const kindOf = id => (kinds ||= import('../gfx/world/cities.js').catch(() => null)).then(m => m?.artOf(id, globalThis.app?.world) || 'mid');
 export function cityPic(id, w) {
   const e = document.createElement('div'); e.className = 'city'; e.setAttribute('aria-hidden', 'true'); if (w) e.style.width = w;
-  kindOf(id).then(k => have(`/assets/world/city-${k}.webp`)).then(im => { if (!im) { e.append(citySvg()); return; } const n = im.cloneNode(); n.alt = ''; n.draggable = false; e.append(n); }); return e;
+  kindOf(id).then(k => have(`${ASSETS}world/city-${k}.webp`)).then(im => { if (!im) { e.append(citySvg()); return; } const n = im.cloneNode(); n.alt = ''; n.draggable = false; e.append(n); }); return e;
 }
 // 그림이 없을 때의 성
 const citySvg = () => svg(`<ellipse cx="70" cy="70" rx="66" ry="25" fill="#6d6a3e"/>${E('M10 52 30 34H110L130 52V74L112 88H28L10 74Z', '#b98f5c', 3)}${P('M10 52 30 34H110L130 52 112 62H28Z', '#8a6a42')}${[[36, 46], [58, 42], [82, 42], [104, 46], [46, 56], [94, 56]].map(([x, y]) => house(x, y, 1)).join('')}${E('M54 66H86V88H54Z', '#c9a06a', 2.500)}${E('M64 88V78A6 6 0 0 1 76 78V88Z', '#2a160c', 1.500)}${at(house(0, 0, 1), 70, 60, 2)}`, '0 0 140 96');
 
 // 지도 그림을 한가할 때 한 장씩 미리 읽어 둔다. 성 창과 출진 창을 처음 열 때 그림이 늦게 뜨지 않는다
 export function warmMap() {
-  const jobs = ['world/city-capital', 'world/city-mid', 'world/city-small', 'world/city-south', 'world/city-west', ...(CASTLES.some(c => c.gate) ? ['world/city-gate-east', 'world/city-gate-rock', 'world/city-gate-north'] : ['world/city-pass']), 'events/march', 'events/january'].map(k => () => have(`/assets/${k}.webp`).then(im => im?.decode?.())), idle = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 800 }) : setTimeout(f, 60);
+  const jobs = ['world/city-capital', 'world/city-mid', 'world/city-small', 'world/city-south', 'world/city-west', ...(CASTLES.some(c => c.gate) ? ['world/city-gate-east', 'world/city-gate-rock', 'world/city-gate-north'] : ['world/city-pass']), 'events/march', 'events/january'].map(k => () => have(`${ASSETS}${k}.webp`).then(im => im?.decode?.())), idle = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 800 }) : setTimeout(f, 60);
   const next = () => { const j = jobs.shift(); if (j) j().catch(() => null).then(() => idle(next)); }; idle(next);
 }
 

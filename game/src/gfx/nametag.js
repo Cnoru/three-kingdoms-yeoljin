@@ -6,6 +6,7 @@
 //   const t = new NameTags(gfx);  t.begin(보일지);  t.put(id, 이름, 편, 고른 장수인가, 직접 움직이는 중인가, x, y, z, 체력 0~1, 기력 0~1, 병종 0~3, 달아날 길, 몇째 장수, 기력 줄의 눈금 한 칸 0~1);  t.end();  t.dispose();
 //   t.marks = [{ key '1', self 알아서 싸우나, art() 그 그림 }, …] | null   우리 장수 둘의 이름표에 붙일 것. ui/hud-pair.js가 적는다
 import { h } from '../ui/kit.js';
+import { ROOT } from '../root.js';
 
 const SEAL = ['刀', '槍', '弓', '騎'];
 // 겹친 두 이름표를 벌릴 때 b가 설 쪽(1이면 a의 오른쪽). 장수들이 선 차례대로 서고, 거의 같은 곳이면 우리 장수가 왼쪽이다
@@ -13,7 +14,7 @@ const wide = (name, key, self) => Math.max(7.4, 2.74 + name.length * 1.32 + (key
 const side = (a, b, rem) => { const dx = b.x - a.x; return Math.abs(dx) > 1.4 * rem ? Math.sign(dx) : a.team !== b.team ? (a.team ? -1 : 1) : dx < 0 ? -1 : 1; };
 export class NameTags {
   constructor(gfx) {
-    if (!document.querySelector('link[href$="/gfx/plates.css"]')) document.head.append(h('link', { rel: 'stylesheet', href: '/src/gfx/plates.css' }));
+    if (!document.querySelector('link[href$="/gfx/plates.css"]')) document.head.append(h('link', { rel: 'stylesheet', href: ROOT + 'src/gfx/plates.css' }));
     this.gfx = gfx; this.el = h('div.ntags'); gfx.renderer.domElement.after(this.el); this.map = new Map(); this.p = {}; this.on = false; this.n = 0; this.live = [];
   }
   begin(on) { if (on !== this.on) { this.on = on; this.el.classList.toggle('on', on); } this.n++; this.live.length = 0; }

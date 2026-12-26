@@ -11,8 +11,9 @@ import { GU, paintMaterial } from '../paint.js';
 import { LAND_Y, HIGH, MASK } from './ground.js';
 import { HAZE } from './land.js';
 import { clamp, keep } from './util.js';
+import { ASSETS } from '../../root.js';
 
-const DIR = '/assets/field/', W = 640, H = 512, MAXN = 40;
+const DIR = ASSETS + 'field/', W = 640, H = 512, MAXN = 40;
 const TREES = ['oak', 'maple', 'ginkgo', 'peach', 'poplar', 'shrub', 'pine', 'snowpine', 'fir', 'willow', 'bamboo', 'bare'], ROCKS = [1, 2, 3, 4, 5, 6, 7, 8];
 // 종류마다: 키(m), 흔들림, 눈 두께(그림 높이에 견준 값)
 const SORT = { oak: [9, .75, .045], maple: [8.2, .9, .045], ginkgo: [9, .85, .045], peach: [7, .7, .04], poplar: [11, .9, .035], shrub: [2.3, .9, .07], pine: [10.4, .5, .04], snowpine: [10, .35, 0], fir: [10.8, .5, .035], willow: [8.6, 1.3, .03], bamboo: [7.6, 1.4, .03], bare: [8.6, .5, .014] };

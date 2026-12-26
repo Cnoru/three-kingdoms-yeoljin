@@ -10,6 +10,7 @@
 //   DYE_GLSL        dyeCloth(색, 세력색): 그림판의 붉은 천을 세력 색으로 물들인다. 선형 빛에서 초록/빨강의 몫이 천은 .12 아래, 말과 가죽과 나무는 .18 위에 모여 있어 그 사이에서 가른다
 //   pulse01         0~1 사이를 부드럽게
 import * as THREE from 'three';
+import { PATIENT } from '../../root.js';
 
 export const UI = { uUi: { value: 1 } };
 export const VEIL = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor };
@@ -42,7 +43,7 @@ export async function pour(r, t, bands = 8) {
   for (let y = 0; y < H; y += h) { const n = Math.min(h, H - y), s = new THREE.DataTexture(g.getImageData(0, y, W, n).data, W, n); t.generateMipmaps = mips && y + n >= H; r.copyTextureToTexture(s, t, null, at.set(0, t.flipY ? H - y - n : y)); s.dispose(); await rest(); } t.source.dataReady = true; t.generateMipmaps = mips;
 }
 // 파일 하나 청하기. 아홉 초가 지나도 안 오면 끊는다. 대답 없는 파일 하나 때문에 지도가 영영 안 열리는 일이 없게 한다
-export const ask = (url, ms = 9000) => fetch(url, { signal: AbortSignal.timeout(ms) });
+export const ask = (url, ms = 9000) => fetch(url, { signal: AbortSignal.timeout(ms * PATIENT) });
 // 그림 하나 읽기. 없으면 null(빈 자리는 코드로 그린 임시 그림이 맡는다)
 const grab = url => ask(url).then(r => (r.ok && /image/.test(r.headers.get('content-type') || 'image') ? r.blob() : null)).then(b => b && createImageBitmap(b));
 export const picture = url => grab(url).catch(() => new Promise(ok => setTimeout(ok, 400)).then(() => grab(url))).catch(() => null);      // 읽다가 끊기면 한 번 더 해 본다
@@ -63,7 +64,7 @@ export const within = (p, ms = 5000) => { let t; return Promise.race([Promise.re
 let hand = null, last = 0; const jobs = new Map(), here = (url, w, h) => ask(url).then(r => (r.ok ? r.blob() : null)).then(b => b && createImageBitmap(b, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' })).catch(() => null);
 export function shrunk(url, w, h) {
   if (hand === null) try { hand = new Worker(new URL('./shrink.js', import.meta.url)); hand.onmessage = e => { const j = jobs.get(e.data[0]); jobs.delete(e.data[0]); j?.ok(e.data[1]); }; hand.onerror = () => { hand = false; for (const [n, j] of jobs) { jobs.delete(n); here(j.url, j.w, j.h).then(j.ok); } }; } catch { hand = false; }
-  if (!hand) return here(url, w, h); return new Promise(ok => { const n = ++last; jobs.set(n, { ok, url, w, h }); hand.postMessage([n, new URL(url, location.href).href, w, h]); setTimeout(() => { if (jobs.delete(n)) here(url, w, h).then(ok); }, 6000); });
+  if (!hand) return here(url, w, h); return new Promise(ok => { const n = ++last; jobs.set(n, { ok, url, w, h }); hand.postMessage([n, new URL(url, location.href).href, w, h]); setTimeout(() => { if (jobs.delete(n)) here(url, w, h).then(ok); }, 6000 * PATIENT); });
 }
 export const LIN = Float32Array.from({ length: 256 }, (_, i) => Math.pow(i / 255, 2.2));                      // 0~255의 화면색을 선형 값으로
 const json = url => ask(url).then(r => (r.ok ? r.json() : null)); export const readJson = url => json(url).catch(() => json(url)).catch(() => null);

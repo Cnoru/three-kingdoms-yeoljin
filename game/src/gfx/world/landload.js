@@ -15,6 +15,7 @@
 //     rivers [{ id, name, big, silt, pts: Float32Array [x, z, 반폭]… }] }
 import * as OLD from './roads.js';
 import * as NEW from './roads-190.js';
+import { ASSETS, PATIENT } from '../../root.js';
 const { DOM } = OLD;
 
 const F = new Float32Array(1), I = new Uint32Array(F.buffer);
@@ -30,7 +31,7 @@ function plain(src, nx, nz, bits) {
   return q;
 }
 export async function unpack({ url, land = '' }) {
-  const LINES = (land ? NEW : OLD).LINES, r = await fetch(url, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error('land' + land + '.bin ' + r.status);
+  const LINES = (land ? NEW : OLD).LINES, r = await fetch(url, { signal: AbortSignal.timeout(15000 * PATIENT) }); if (!r.ok) throw new Error('land' + land + '.bin ' + r.status);
   const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n0 = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n0))), L = {};
   let at = 4 + n0; for (const l of head.layers) { L[l.name] = { ...l, src: new Uint8Array(buf, at, l.bytes) }; at += l.bytes; }
   const open = n => { const l = L[n]; return plain(l.src, l.nx, l.nz, l.bits); };
@@ -51,13 +52,13 @@ export async function unpack({ url, land = '' }) {
   const G = L.rivers, gv = new DataView(buf, G.src.byteOffset, G.bytes), rivers = G.list.map(v => { const pts = new Float32Array(v.n * 3); for (let i = 0; i < v.n; i++) { const o = (v.at + i) * 6; pts[i * 3] = gv.getInt16(o, true) / 100; pts[i * 3 + 1] = gv.getInt16(o + 2, true) / 100; pts[i * 3 + 2] = gv.getInt16(o + 4, true) / 1000; } return { id: v.id, name: v.name, big: v.big, silt: v.silt, pts }; });
   return { nx, nz, hw, hq, hk, top: H.hi, wx, wz, water, region, road, sx, sz, soil, flow, edges, sides, banks, rivers, sites: head.sites };
 }
-const URL_ = { '': new URL('../../../assets/world/land.bin', import.meta.url).href, '-190': new URL('../../../assets/world/land-190.bin', import.meta.url).href };
+const URL_ = { '': ASSETS + 'world/land.bin', '-190': ASSETS + 'world/land-190.bin' };
 export function loadLand(land = '') {
   const what = { url: URL_[land], land }; return new Promise((ok, no) => {
     let w, done = false, over = null; const here = () => unpack(what).catch(() => unpack(what)).then(ok, no);      // 읽다가 끊기면 한 번 더 해 본다
     try { w = new Worker(import.meta.url, { type: 'module' }); } catch { return here(); }
     const end = () => { if (done) return false; done = true; clearTimeout(over); w.terminate(); return true; };
-    w.onmessage = e => { if (!end()) return; if (e.data.err) here(); else ok(e.data); }; w.onerror = e => { e.preventDefault?.(); if (end()) here(); }; w.postMessage(what); over = setTimeout(() => { if (end()) here(); }, 9000);
+    w.onmessage = e => { if (!end()) return; if (e.data.err) here(); else ok(e.data); }; w.onerror = e => { e.preventDefault?.(); if (end()) here(); }; w.postMessage(what); over = setTimeout(() => { if (end()) here(); }, 9000 * PATIENT);
   });
 }
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope) globalThis.onmessage = e => unpack(e.data).then(d => globalThis.postMessage(d, [d.hw.buffer, d.hq.buffer, d.water.buffer, d.region.buffer, d.road.buffer, d.soil.buffer, d.flow.buffer, d.edges.buffer, d.sides.buffer, d.banks.buffer]), err => globalThis.postMessage({ err: String(err) }));

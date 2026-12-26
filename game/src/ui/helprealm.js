@@ -8,6 +8,7 @@
 import { h, head, keycap, phrase } from './kit.js';
 import { stateChip, bondColor, manText, POLICIES, policyName, policyHow, policyMark } from './realmparts.js';
 import * as W from '../data/world.js';
+import { ASSETS } from '../root.js';
 
 export const realmOn = w => typeof w?.lords === 'function' || !!W.POLICY;
 
@@ -22,7 +23,7 @@ const pol = k => h('div.box', policyMark(k), h('p', h('b', policyName(k)), h('sp
 export const realmPages = ({ list, foot }) => ({
   folk: ['성 키우기', 'ui-castle', '성은 사는 사람이 많아질수록 커져요. 사람이 많고 농사가 잘되면 금과 병사가 더 들어와요.', p => {
     const S = sizes(p.ctx.world);
-    return [h('div.fk-sizes', S.map(([t, pic, at, n], i) => h('div.box', h('div.pic', { style: { backgroundImage: `url(/assets/world/city-${pic}.webp)` } }), h('p', h('b', t), h('span', i ? `인구 ${manText(at)}부터예요.` : `인구가 ${manText(S[1][2])}이 안 돼요.`), h('span', `장수가 ${n}명까지 머물러요.`))))),
+    return [h('div.fk-sizes', S.map(([t, pic, at, n], i) => h('div.box', h('div.pic', { style: { backgroundImage: `url(${ASSETS}world/city-${pic}.webp)` } }), h('p', h('b', t), h('span', i ? `인구 ${manText(at)}부터예요.` : `인구가 ${manText(S[1][2])}이 안 돼요.`), h('span', `장수가 ${n}명까지 머물러요.`))))),
       h('div.three', list('사람이 느는 때', '농사가 좋고 싸움이 없으면 해마다 저절로 늘어요.', '1월에 농사를 맡기면 새로 살러 오는 사람도 있어요.', '적에게서 먼 성이 더 빨리 커져요.'), list('사람이 주는 때', '적에게 에워싸이면 떠나고, 성을 빼앗기면 더 많이 떠나요.', '1월에 병사를 모으면 그 식구까지 함께 떠나요.'), list('사람이 많으면', '1월에 들어오는 금과 달마다 느는 예비병이 많아져요.', '장수가 더 많이 머물러요. 자리가 없으면 새 장수는 가까운 다른 성으로 가요.')),
       head('자치 지침', '1월의 일을 성이 스스로 정해요'), h('div.fk-pols', Object.keys(POLICIES).map(pol)),
       foot('성이 많아지면 성마다 지침을 정해 두세요. 1월 화면이나 성을 눌렀을 때 정할 수 있어요. 적과 맞닿지 않은 성은 한꺼번에 정할 수도 있어요. 지침이 있는 성도 1월에 직접 바꿀 수 있고, 찾아낸 장수와 보물은 빠짐없이 알려 줘요.')];

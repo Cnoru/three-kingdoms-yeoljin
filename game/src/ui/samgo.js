@@ -12,6 +12,7 @@ import { have } from './worldink.js';
 import { statsAt } from '../data/growth.js';
 import { kitName, kitSay } from '../data/kits.js';
 import { growthOf, menText, artSay, secret, veil } from './arts.js';
+import { ASSETS } from '../root.js';
 
 const cssP = new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.onload = l.onerror = () => ok(); setTimeout(ok, 4000); l.href = new URL('samgo.css', import.meta.url).href; document.head.append(l); });
 const ASLEEP = { samgo3: 'samgo3a' }, VISIT = { samgo1: 0, samgo2: 1, samgo3: 2 };      // 세 번째 방문은 잠든 제갈량을 기다리는 그림으로 열고, 그가 처음 말할 때 깨어난 그림으로 바꾼다
@@ -34,7 +35,7 @@ export function open(host, ctx, params = {}) {
   const go = button('다음', () => next(), { kind: 'main', key: 'Enter', feel: 'step' }), box = h('section.sg-box.panel', text, h('div.sg-go', go, dots)), skip = button('건너뛰기', () => leap(), { kind: 'ghost', slim: true, key: 'Escape', feel: 'cancel' });
   const el = shell(host, 'w-samgo', pic, h('div.sg-shade'), h('header.sg-top', plaque(S.title || '이야기', step == null ? null : '三顧草廬', { flat: true }), step == null ? null : h('div.sg-steps', { 'aria-hidden': 'true' }, [0, 1, 2].map(k => h('i' + (k < step ? '.did' : k === step ? '.now' : ''))))), h('div.sg-skip', skip), h('div.sg-stage', L, box, R));
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', S.title || '이야기'); el.style.display = 'none'; cssP.then(() => { el.style.display = ''; });
-  const load = f => have(`/assets/events/${f}.webp`).then(async im => { if (!im || sc.dead) return null; await im.decode?.().catch(() => 0); const n = im.cloneNode(); n.alt = ''; n.draggable = false; return n; });
+  const load = f => have(`${ASSETS}events/${f}.webp`).then(async im => { if (!im || sc.dead) return null; await im.decode?.().catch(() => 0); const n = im.cloneNode(); n.alt = ''; n.draggable = false; return n; });
   const t0 = performance.now(), woken = ASLEEP[S.key] ? load(S.key) : null; let awake = false; hush(); hideTip(); (S.art === false ? Promise.resolve(null) : load(ASLEEP[S.key] || S.key)).then(n => { if (sc.dead) return; if (n) pic.prepend(n); else el.classList.add('bare'); });
   const wake = () => { if (awake || !woken) return; awake = true; woken.then(n => { if (!n || sc.dead) return; n.className = 'wake'; n.style.animationDelay = `0s, -${((performance.now() - t0) / 1000).toFixed(2)}s`; el.classList.remove('bare'); pic.append(n); }); };      // 천천히 다가가던 자리 그대로 이어 바뀐다
 

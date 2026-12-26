@@ -10,8 +10,9 @@ import * as THREE from 'three';
 import { Layers, picture } from '../chars/sheets.js';
 import { cloth } from '../chars/gear.js';
 import { CLIP } from '../chars/motion.js';
+import { ASSETS } from '../../root.js';
 
-const DIR = '/assets/body/', TA = { Float32Array, Uint8Array, Uint32Array, Uint16Array }, FPS = 30; export const BONES = 51, W = BONES * 3, DEEP = 14, TALL = 4096, POLE = 44;       // POLE: 무기를 알아보는 값(aHang.w). 금빛 테의 굵기이고, 그림자도 옅게 한다. 선을 두르지 않는 작은 조각은 1
+const DIR = ASSETS + 'body/', TA = { Float32Array, Uint8Array, Uint32Array, Uint16Array }, FPS = 30; export const BONES = 51, W = BONES * 3, DEEP = 14, TALL = 4096, POLE = 44;       // POLE: 무기를 알아보는 값(aHang.w). 금빛 테의 굵기이고, 그림자도 옅게 한다. 선을 두르지 않는 작은 조각은 1
 const get = async f => { const r = await fetch(DIR + f, { cache: 'no-cache' }); if (!r.ok) throw new Error(f + ' ' + r.status); return r; };
 export async function unbin(name) { const [j, b] = await Promise.all([get(name + '.json').then(r => r.json()), get(name + '.bin').then(r => r.arrayBuffer())]), go = o => { if (o && typeof o === 'object') { if (typeof o.off === 'number' && TA[o.t]) return new TA[o.t](b, o.off, o.n); for (const k in o) o[k] = go(o[k]); } return o; }; return go(j); }
 export const readJson = name => get(name + '.json').then(r => r.json());

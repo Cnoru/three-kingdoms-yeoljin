@@ -9,13 +9,14 @@ import { paintMaterial } from '../paint.js';
 import { LAND_Y, HIGH, MASK } from './ground.js';
 import { HAZE, GEO } from './land.js';
 import { keep, once } from './util.js';
+import { ASSETS } from '../../root.js';
 
 export const LAYERS = ['plain', 'bark', 'rock', 'grain', 'plank', 'tile', 'brick', 'earth', 'slab', 'cloth', 'thatch', 'bamboo', 'lattice', 'fret', 'wicker', 'plaster'];
 export const M = Object.fromEntries(LAYERS.map((k, i) => [k, i]));
 // 한 칸이 몇 m를 덮는가
 export const SPAN = { plain: 2.6, bark: 1.3, rock: 2.6, grain: 1.5, plank: 2.8, tile: 3.0, brick: 4.6, earth: 3.6, slab: 4.4, cloth: 2.2, thatch: 2.0, bamboo: 1.5, lattice: 1.5, fret: 1.0, wicker: 1.1, plaster: 3.4 };
 export const MATS = { value: null };
-let wait; export const loadSolids = () => wait ||= fetch('/assets/tex/solids.webp').then(r => r.ok ? r.blob() : Promise.reject(new Error('solids'))).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then(b => {
+let wait; export const loadSolids = () => wait ||= fetch(ASSETS + 'tex/solids.webp').then(r => r.ok ? r.blob() : Promise.reject(new Error('solids'))).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then(b => {
   const S = b.width, n = b.height / S | 0, c = new OffscreenCanvas(S, b.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); b.close(); return strip(new Uint8Array(g.getImageData(0, 0, S, S * n).data.buffer), S, n);
 }).catch(() => { console.warn('그림을 못 읽었어요: solids.webp'); return strip(new Uint8Array(LAYERS.length * 4).map((_, i) => [128, 0, 128, 255][i % 4]), 1, LAYERS.length); });
 const strip = (d, S, n) => { const t = new THREE.DataArrayTexture(d, S, S, n); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; MATS.value = t; return t; };

@@ -22,6 +22,7 @@ import { LV_MAX, STAGES, ULT, FOOT, menAt, pointsAt, pointsLeft, whyNot, canSpen
 import { BOOK, tomeOf, troopOf, fits, skillsOf, stagesOf, allArts, spendable, autoAll } from '../data/books.js';
 import { NOT } from '../world/booklines.js';
 import { pair, bookMark } from './bookparts.js';
+import { ASSETS } from '../root.js';
 const { artOf, costOf, ROLE_NAME, SLOT } = SK, { bend, bowsOf, EYE, HERD } = AREA;   // 그림과 싸움이 같은 줄과 같은 폭을 쓴다
 
 await new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./arts.css', import.meta.url).href; l.onload = l.onerror = ok; document.head.append(l); });
@@ -151,7 +152,7 @@ const glow = (g, r0, R, k, ink) => { ink(0, .34); const lg = g.createRadialGradi
 const slabs = (g, x, r0, r1, n, k = 0) => { for (let i = 0; i < n; i++) { const t = i / n * TAU + rnd(i + k) * .1, w = TAU / n * .4, e = mix(r0, r1, .75 + .3 * rnd(i + k + 5)), at = (d, u) => [x + Math.cos(t + u) * d, Math.sin(t + u) * d]; poly(g, ...at(r0, -w), ...at(e, -w * .8), ...at(e * 1.04, 0), ...at(e, w * .75), ...at(r0, w)); } };
 
 // 전투에 나오는 바로 그 그림들(effects의 것): 청룡의 머리와 몸, 뛰어오르는 범. 아직 없으면 붓그림으로 대신한다
-const ART = { azure: '/assets/fx/azure.webp', scale: '/assets/fx/azure-body.webp', tiger: '/assets/fx/tiger-1.webp' }, GOT = {}, NEEDS = { cheongryong: ['azure', 'scale'], gangdong: ['tiger'], maengsu: ['tiger'] };
+const ART = { azure: ASSETS + 'fx/azure.webp', scale: ASSETS + 'fx/azure-body.webp', tiger: ASSETS + 'fx/tiger-1.webp' }, GOT = {}, NEEDS = { cheongryong: ['azure', 'scale'], gangdong: ['tiger'], maengsu: ['tiger'] };
 const HEADS = [[48, 32, 928, 616], [1072, 32, 904, 616]];
 // 청룡 한 마리: x0에서 x1까지 물결치는 몸, 끝에 아가리를 벌린 머리. w는 몸의 굵기
 function azure(g, x0, x1, y, w, which, wag) {

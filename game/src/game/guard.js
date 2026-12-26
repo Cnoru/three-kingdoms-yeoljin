@@ -4,6 +4,8 @@
 // Changed versions must also be free of charge and without ads, and must show the links to the original and to the changed version. See LICENSE.md.
 // 게임 바깥에서 생기는 일을 지켜본다: 창을 두 개 연 것, 게임을 열어 준 서버가 꺼진 것, 그래픽 장치가 끊긴 것.
 import { h, ask, toast } from '../ui/kit.js';
+import { ROOT } from '../root.js';
+import { onDisk } from './store.js';
 
 const nap = ms => new Promise(ok => setTimeout(ok, ms));
 // 창을 닫는다. 브라우저가 닫지 못하게 하면 닫아도 된다고 알려 준다
@@ -20,10 +22,10 @@ export async function alone(leave) {
   C.postMessage('move'); await Promise.race([take({}), nap(3000)]); return true;
 }
 
-// 게임을 열어 준 작은 창(서버)이 꺼지면 저장 파일과 그림을 읽고 쓸 수 없다. 잠깐 끊긴 것은 저절로 이어지므로 조금 기다렸다가 알린다
+// 게임을 열어 준 작은 창(서버)이 꺼지면 저장 파일과 그림을 읽고 쓸 수 없다. 잠깐 끊긴 것은 저절로 이어지므로 조금 기다렸다가 알린다. 웹에 올린 게임에는 그런 서버가 없다
 export function watchServer(pause) {
-  let t = 0; try {
-    const es = new EventSource('/live'); es.onopen = () => { clearTimeout(t); t = 0; };
+  if (!onDisk()) return; let t = 0; try {
+    const es = new EventSource(ROOT + 'live'); es.onopen = () => { clearTimeout(t); t = 0; };
     es.onerror = () => { if (es.readyState === 2) return es.close(); t ||= setTimeout(() => { pause(); ask({ title: '게임을 다시 켜야 함', text: '작업 표시줄에 있던 ‘삼국열진’ 창이 닫혀 저장 파일을 쓸 수 없음. 지금까지 한 것은 남아 있음. 이 창을 닫고 ‘게임 시작’을 다시 누르면 됨.', yes: '확인', no: null }); }, 7000); };
   } catch { /* 서버 없이 열었으면 그냥 논다 */ }
 }

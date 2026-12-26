@@ -10,11 +10,12 @@ import { WIND, strip } from './cards.js';
 import { OM } from './ground.js';
 import { HAZE } from './land.js';
 import { lin, once } from './util.js';
+import { ASSETS } from '../../root.js';
 
 // 이름 → [칸, 너비 m, 높이 m]. 여럿이면 자리마다 고른다
 const KIND = { grass: [[0, 1.5, 1.45], [2, 1.7, 1.45], [12, 1.7, 1.5]], tall: [[1, 1.6, 1.75], [3, 1.75, 1.65]], low: [[16, 2.1, 1.9], [17, 2.1, 1.85], [18, 1.9, 1.7]], bloom: [[19, 2.1, 1.85]], dry: [[3, 1.7, 1.5], [12, 1.6, 1.4]], reed: [[4, 1.7, 2.5]], plume: [[5, 1.9, 2.35]], flower: [[6, 1.35, 1.45], [7, 1.35, 1.6], [11, 1.5, 1.3]], daisy: [[11, 1.45, 1.25]], leaf: [[8, 1.35, 1.3]], fern: [[10, 1.75, 1.6]], grain: [[13, 1.5, 1.75]], stub: [[14, 1.5, 1.3]], litter: [[15, 1.3, 1.1]] };
 let wait; const BOX = Array.from({ length: 20 }, () => new THREE.Vector3(0, 1, 1));
-export const loadTufts = () => wait ||= fetch('/assets/tex/tufts.webp').then(r => r.blob()).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then(b => {
+export const loadTufts = () => wait ||= fetch(ASSETS + 'tex/tufts.webp').then(r => r.blob()).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then(b => {
   const S = b.width, n = b.height / S | 0, c = new OffscreenCanvas(S, b.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); b.close(); const d = g.getImageData(0, 0, S, S * n).data; for (let i = 0; i < n; i++) { let x0 = S, x1 = 0, y0 = S; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (d[((i * S + y) * S + x) * 4 + 3] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; } BOX[i].set(Math.max(0, x0 - 2) / S, Math.min(S, x1 + 3) / S, Math.min(1, 1 - (y0 - 2) / S)); } const t = new THREE.DataArrayTexture(new Uint8Array(d.buffer), S, S, n); t.format = THREE.RGBAFormat; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }).catch(() => { console.warn('그림을 못 읽었어요: tufts.webp'); return null; });
 

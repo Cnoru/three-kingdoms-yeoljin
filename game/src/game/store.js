@@ -2,19 +2,22 @@
 // 수정본도 광고 없이 무료로만 배포해야 하며, 첫 화면과 소개 글에 원본 주소와 수정본 주소를 모두 표시해야 합니다.
 // 자세한 조건은 LICENSE.md에 있습니다. 이 표시는 지울 수 없습니다.
 // Changed versions must also be free of charge and without ads, and must show the links to the original and to the changed version. See LICENSE.md.
-// 설정과 저장 파일. 게임을 여는 작은 서버가 있으면 game/saves 폴더에, 없으면 브라우저 안에 남긴다.
+// 설정과 저장 파일. 게임을 여는 작은 서버가 있으면 game/saves 폴더에, 없으면(웹에 올린 게임) 브라우저 안에 남긴다.
+import { ROOT, LOCAL } from '../root.js';
 import { TACTICS } from '../data/skills.js';
 import { cleanPlan } from '../battle/plan.js';
-const LS = 'samgukji:';
+const LS = 'samgukji:', SAVE = ROOT + 'save/';
+// 저장 파일을 써 주는 서버가 있나
+let disk = LOCAL; export const onDisk = () => disk;
 async function put(name, data) {
-  const body = JSON.stringify(data); try { localStorage.setItem(LS + name, body); } catch { /* 자리가 모자라도 파일에는 남는다 */ }
-  try { const r = await fetch('/save/' + name, { method: 'PUT', body }); return r.ok; } catch { return false; }
+  const body = JSON.stringify(data); let kept = false; try { localStorage.setItem(LS + name, body); kept = true; } catch { /* 자리가 모자라도 파일에는 남는다 */ }
+  if (!disk) return kept; try { const r = await fetch(SAVE + name, { method: 'PUT', body }); return r.ok; } catch { return false; }
 }
-// 서버에 있는 파일 이름. 없는 파일을 달라고 하지 않으려고 먼저 물어본다
-async function files() { try { const r = await fetch('/save/'); return new Set(r.ok ? await r.json() : []); } catch { return new Set(); } }
+// 서버에 있는 파일 이름. 없는 파일을 달라고 하지 않으려고 먼저 물어본다. 저장을 모르는 서버(파일만 보여 주는 것)이면 이제부터 브라우저 안에만 남긴다
+export async function files() { if (disk) try { const r = await fetch(SAVE); if (r.status === 404) disk = false; return new Set(r.ok ? await r.json() : []); } catch { /* 서버가 꺼짐 */ } return new Set(); }
 // 파일과 브라우저 안에 하나씩 있으면 나중에 쓴 것을 고른다
 async function get(name, on) {
-  let a = null, b = null; if ((on || await files()).has(name)) try { const r = await fetch('/save/' + name); if (r.ok) a = await r.json(); } catch { /* 서버가 없거나 파일이 깨졌으면 브라우저에서 찾는다 */ }
+  let a = null, b = null; if ((on || await files()).has(name)) try { const r = await fetch(SAVE + name); if (r.ok) a = await r.json(); } catch { /* 서버가 없거나 파일이 깨졌으면 브라우저에서 찾는다 */ }
   try { const t = localStorage.getItem(LS + name); if (t) b = JSON.parse(t); } catch { /* 읽을 수 없으면 없는 셈 친다 */ }
   return !a ? b : !b ? a : (b.when || 0) > (a.when || 0) ? b : a;
 }
@@ -66,7 +69,7 @@ export async function fresh(id) { last = null; spare = await nextAuto(id); }    
 // 창이 닫힐 때는 기다릴 수 없으므로 브라우저 안에 먼저 쓰고, 되면 파일에도 쓴다
 export function lastWords(data) {
   const slot = last || spare; if (!slot) return; const body = JSON.stringify({ v: 1, slot, when: Date.now(), ...data });
-  try { localStorage.setItem(LS + slot, body); } catch { /* 자리가 모자라면 파일에만 */ } try { fetch('/save/' + slot, { method: 'PUT', body, keepalive: new Blob([body]).size < 6e4 }).catch(() => {}); } catch { /* 이미 닫힘 */ }
+  try { localStorage.setItem(LS + slot, body); } catch { /* 자리가 모자라면 파일에만 */ } if (disk) try { fetch(SAVE + slot, { method: 'PUT', body, keepalive: new Blob([body]).size < 6e4 }).catch(() => {}); } catch { /* 이미 닫힘 */ }
 }
 export const readSave = slot => get(slot);
 // 읽을 수 없는 저장은 목록에 넣지 않는다. 그래서 ‘이어하기’는 읽을 수 있는 가장 새 저장으로 간다

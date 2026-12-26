@@ -11,6 +11,7 @@
 import { OFFICER, SWORN, HAN } from '../data/officers.js';
 import { FACTIONS, lookOf, factionOf } from '../data/world.js';
 import { feel, initFeel, rehearse, steady } from './feel.js';
+import { ASSETS } from '../root.js';
 export { feel };
 
 export function h(sel, props, ...kids) {
@@ -36,13 +37,13 @@ export const SEAL = { favor: ['은혜', '입은 은혜를 잊지 않음. 우리�
 export const seal = (k, o = {}) => h('span.seal.' + k, { tip: o.tip === false ? null : (o.tip || SEAL[k][1]) }, SEAL[k][0]);
 export const isSworn = id => SWORN.some(g => g.includes(id));
 // 얼굴 그림. w(rem 수나 '5rem' 같은 글)를 주면 화면에 실제로 놓일 크기를 따져 알맞게 줄여 둔 그림(s, m)을 고른다
-export const portraitUrl = (id, w) => { const px = (typeof w === 'number' ? w : w ? parseFloat(w) || { 'var(--pw)': 10.7, 'var(--cw)': 5.75 }[w] || 8 : 99) * Math.min(innerHeight / 67.5, innerWidth / 112) * (globalThis.devicePixelRatio || 1); return `/assets/portraits/${px <= 84 ? 's/' : px <= 196 ? 'm/' : ''}${id}.webp`; };
-export const iconUrl = n => `/assets/icons/${n}.webp`;
+export const portraitUrl = (id, w) => { const px = (typeof w === 'number' ? w : w ? parseFloat(w) || { 'var(--pw)': 10.7, 'var(--cw)': 5.75 }[w] || 8 : 99) * Math.min(innerHeight / 67.5, innerWidth / 112) * (globalThis.devicePixelRatio || 1); return `${ASSETS}portraits/${px <= 84 ? 's/' : px <= 196 ? 'm/' : ''}${id}.webp`; };
+export const iconUrl = n => `${ASSETS}icons/${n}.webp`;
 // 붓글씨 한자 글꼴(Yuji Boku)에 없는 글자는 같은 글자의 다른 꼴로 바꾼다
 const SAME = { 黃: '黄', 吳: '呉', 德: '徳', 蔣: '蒋', 淸: '清', 靑: '青', 黑: '黒', 擊: '撃', 橫: '横', 眞: '真', 敎: '教', 産: '産', 强: '強', 增: '増', 戶: '戸', 錄: '録', 綠: '緑', 步: '歩', 虛: '虚' };
 export const hj = t => String(t ?? '').replace(/[㐀-鿿]/g, c => SAME[c] || c), han = (t, cls = '') => h('span.han' + (cls ? '.' + cls : ''), { 'aria-hidden': 'true' }, hj(t));
 // 초상 파일이 있는지 한 번만 알아본다: 없는 장수는 세력 색 바탕에 성씨 한자를 보인다. 파일이 나중에 들어오면 저절로 초상이 된다
-const seen = new Map(), wish = new Map(), look = id => { if (!seen.has(id)) { seen.set(id, null); const im = new Image(), on = v => { seen.set(id, v); for (const f of wish.get(id) || []) f(v); wish.delete(id); }; im.onload = () => on(true); im.onerror = () => on(false); im.src = `/assets/portraits/s/${id}.webp`; } return seen.get(id); };
+const seen = new Map(), wish = new Map(), look = id => { if (!seen.has(id)) { seen.set(id, null); const im = new Image(), on = v => { seen.set(id, v); for (const f of wish.get(id) || []) f(v); wish.delete(id); }; im.onload = () => on(true); im.onerror = () => on(false); im.src = `${ASSETS}portraits/s/${id}.webp`; } return seen.get(id); };
 export const hasPortrait = id => look(id);          // true, false, 아직 모르면 null
 export function face(id, o = {}) {
   const d = OFFICER[id], F = FACTIONS[o.f || d?.f], sur = hj(HAN[id] || '將'), has = look(id), none = has === false, img = h('div.img'), show = () => { img.style.backgroundImage = `url("${portraitUrl(id, o.w || 6)}")`; }, e = h('div.face' + (o.flip ? '.flip' : '') + (o.out ? '.out' : '') + (none ? '.nopic' : '') + (o.name === false ? '.bare' : ''), { style: { '--w': o.w || '6rem', '--fc': o.color || F?.color || '#7a6547' }, 'data-id': id, tip: o.tip }, h('span.sur' + (sur.length > 1 ? '.two' : ''), { 'aria-hidden': 'true' }, sur.length > 1 ? [...sur].flatMap((c, i) => (i ? [h('br'), c] : [c])) : sur), img, o.name === false ? null : h('div.nameplate', o.label || d?.name || id), o.seals?.length ? h('div.seals', o.seals.slice(0, 2).map(k => seal(k))) : null);
@@ -107,7 +108,7 @@ export const comma = n => Math.round(n).toLocaleString('ko-KR');
 
 // 부품을 쓰기 전에 한 번 부른다(여러 번 불러도 된다): 느낌을 걸고, 글꼴과 자주 쓰는 그림을 미리 풀어 둔다. 다 되면 끝나는 약속을 돌려준다
 let ready; export function initKit() {
-  initFeel(); return ready ||= Promise.allSettled(['lacquer', 'edge', 'frame', 'plaque', 'btn', 'main', 'grand', 'hover', 'picked', 'glow', 'ring', 'wave', 'rim', 'parch', 'torn'].map(n => { const im = new Image(); im.src = `/assets/ui/${n}.webp`; keep.push(im); return im.decode(); }).concat([['400', 'Song Myung'], ['400', 'Gowun Batang'], ['700', 'Gowun Batang'], ['400', 'East Sea Dokdo'], ['400', 'Yuji Boku', '三國']].map(([w, f, t = '가A1']) => document.fonts.load(`${w} 20px '${f}'`, t))));
+  initFeel(); return ready ||= Promise.allSettled(['lacquer', 'edge', 'frame', 'plaque', 'btn', 'main', 'grand', 'hover', 'picked', 'glow', 'ring', 'wave', 'rim', 'parch', 'torn'].map(n => { const im = new Image(); im.src = `${ASSETS}ui/${n}.webp`; keep.push(im); return im.decode(); }).concat([['400', 'Song Myung'], ['400', 'Gowun Batang'], ['700', 'Gowun Batang'], ['400', 'East Sea Dokdo'], ['400', 'Yuji Boku', '三國']].map(([w, f, t = '가A1']) => document.fonts.load(`${w} 20px '${f}'`, t))));
 }
 const keep = [];
 // 숨은 첫 그리기: 불러오기 화면이 덮고 있는 동안 부품을 보이지 않게(0.004) 한 번씩 그려 둔다. 처음 여는 화면과 처음 누르는 단추에서 멈칫하지 않게 한다

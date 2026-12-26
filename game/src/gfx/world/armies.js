@@ -17,8 +17,9 @@ import { UI, Swarm, DYE_GLSL, canvas, readJson, shrunk, near, clamp, lin } from 
 import { roadLine } from './geo.js';
 import { who, soldier as rank } from '../chars/who.js';
 import { KIND as CITY, kindOf } from './cities.js';
+import { ASSETS } from '../../root.js';
 
-const DIR = '/assets/sprites/', MARCH = '/assets/world/march/', ROW = (dx, dz) => { const e = Math.atan2(-dz, Math.abs(dx)); return e > 1.18 ? 2 : e > .39 ? 1 : e < -1.18 ? 4 : e < -.39 ? 3 : 0; }, FOOT = .66, HORSE = .86, LEAD = 1.14, FAR = 7.5, NEARER = 14;             // 키(지도 단위), 병사가 보이기 시작하는 거리와 모두 보이는 거리(1만큼의 화소)
+const DIR = ASSETS + 'sprites/', MARCH = ASSETS + 'world/march/', ROW = (dx, dz) => { const e = Math.atan2(-dz, Math.abs(dx)); return e > 1.18 ? 2 : e > .39 ? 1 : e < -1.18 ? 4 : e < -.39 ? 3 : 0; }, FOOT = .66, HORSE = .86, LEAD = 1.14, FAR = 7.5, NEARER = 14;             // 키(지도 단위), 병사가 보이기 시작하는 거리와 모두 보이는 거리(1만큼의 화소)
 const KIND = { sword: 'sword', spear: 'spear', bow: 'bow', cav: 'cavalry' };
 const DUST = lin('#d6bd92'), SNOW = lin('#eef1f2');
 export class Armies {

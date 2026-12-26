@@ -9,8 +9,9 @@
 //   mini(canvas, placed, zone, { color })                부대의 모양을 알아보는 작은 그림(카드, 적의 진). 자리는 진짜 그대로
 //   ART.wedge                                            대열(rows box wedge ring)과 간격(g0 g1 g2)을 점으로 그린 <svg> 글
 import { SLOTS } from '../battle/plan.js';
+import { ASSETS } from '../root.js';
 
-const BASE = '/assets/ui/plan/', RAD = Math.PI / 180;
+const BASE = ASSETS + 'ui/plan/', RAD = Math.PI / 180;
 const json = n => fetch(BASE + n).then(r => { if (!r.ok) throw new Error(n + ' ' + r.status); return r.json(); });
 let book = null; export const art = () => (book ||= Promise.all([json('men.json'), json('land.json')]).then(([men, land]) => ({ men, land }), e => { book = null; throw e; }));
 const pics = new Map(), pic = url => { let p = pics.get(url); if (!p) { pics.set(url, p = new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = () => { pics.delete(url); no(new Error(url)); }; i.src = url; })); } return p; };

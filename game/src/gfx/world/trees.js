@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { worldMaterial } from './air.js';
 import { canvas, picture, rng, clamp, LIN, rest } from './layer.js';
 import { DOM } from './geo.js';
+import { ASSETS } from '../../root.js';
 
 const NAMES = ['pine', 'fir', 'oak', 'willow', 'bamboo', 'poplar', 'shrub', 'maple', 'ginkgo', 'peach', 'bare', 'snowpine', 'bare2', 'twig', ...[1, 3, 5, 6, 7, 8].map(i => 'rock-' + i)], TREES = 14, IX = Object.fromEntries(NAMES.map((n, i) => [n, i]));
 // 봄 여름 가을 겨울의 그림과 키(지도 단위)
@@ -19,7 +20,7 @@ const CELL = 208, COLS = 5, ROWS = 4, TILE = 16;
 export async function loadTreeArt(onStep) {
   const cv = canvas(CELL * COLS, CELL * ROWS), g = cv.getContext('2d', { willReadFrequently: true }), asp = []; g.imageSmoothingQuality = 'high'; let n = 0;
   await Promise.all(NAMES.map(async (k, i) => {
-    const rock = i >= TREES, bare = BARE[k], p = bare ? null : await picture(`/assets/field/${rock ? '' : 'tree-'}${k}.webp`), cx = i % COLS * CELL, cy = Math.floor(i / COLS) * CELL; let w = CELL * .7, h = CELL - 8; await rest();
+    const rock = i >= TREES, bare = BARE[k], p = bare ? null : await picture(`${ASSETS}field/${rock ? '' : 'tree-'}${k}.webp`), cx = i % COLS * CELL, cy = Math.floor(i / COLS) * CELL; let w = CELL * .7, h = CELL - 8; await rest();
     if (p) { const H = p.height * (rock ? 1 : .976), s = Math.min((CELL - 8) / p.width, (CELL - 8) / H); w = p.width * s; h = H * s; g.drawImage(p, 0, 0, p.width, H, cx + (CELL - w) / 2, cy + CELL - 4 - h, w, h); p.close?.(); } else if (bare) [w, h] = await leafless(g, cx + CELL / 2, cy + CELL - 4, CELL - 10, ...bare); else if (!rock) clump(g, k, cx + CELL / 2, cy + CELL - 4, w, h, i);
     asp[i] = [w / h, w, h, cx + (CELL - w) / 2, cy + CELL - 4 - h]; onStep?.(++n / NAMES.length);
   }));

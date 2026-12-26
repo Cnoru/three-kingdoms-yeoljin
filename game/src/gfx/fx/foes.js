@@ -14,10 +14,11 @@ import { loadTexture } from '../gfx.js';
 import { CHEST, side, clods, ringDust, paint, sparks, embers, fling, spot, span, push, lean, kit, cut, chop, slam, upright, geyser } from './moves.js';
 import { ringAt, foeAt, meAt, flash } from './states.js';
 import { fly, head, thud, wane } from './flight.js';
+import { ASSETS } from '../../root.js';
 
 export const pics = { foes: null, chain: null, aids: null };
 let asked = null;
-export const load = (path = '/assets/fx/') => asked ||= Promise.all([loadTexture(path + 'foes.webp', { repeat: false, aniso: 4 }), loadTexture(path + 'foes-chain.webp', { repeat: true, aniso: 8 }), loadTexture(path + 'aids.webp', { repeat: false, aniso: 4 })]).then(([a, b, c]) => { pics.foes = a; pics.chain = b; pics.aids = c; });
+export const load = (path = ASSETS + 'fx/') => asked ||= Promise.all([loadTexture(path + 'foes.webp', { repeat: false, aniso: 4 }), loadTexture(path + 'foes-chain.webp', { repeat: true, aniso: 8 }), loadTexture(path + 'aids.webp', { repeat: false, aniso: 4 })]).then(([a, b, c]) => { pics.foes = a; pics.chain = b; pics.aids = c; });
 // 그림판의 자리(px): 왼쪽, 위, 오른쪽, 아래
 export const RECT = { lion: [8, 8, 908, 599], arrow: [924, 8, 2040, 283], dagger: [924, 320, 1444, 492], thorn: [1460, 330, 2040, 399], hook: [924, 512, 1207, 692], plum: [1460, 420, 1800, 659], bloom: [[46, 700, 296, 1016], [348, 722, 674, 994], [688, 717, 1014, 1000], [1028, 720, 1354, 996], [1368, 712, 1694, 1005], [1708, 712, 2034, 1005]] };
 const LINK = 5.72;                                         // 쇠사슬 그림 한 장의 길이(높이의 배수)

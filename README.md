@@ -2,6 +2,8 @@
 
 삼국지를 배경으로 한 1인용 PC 전략 게임. 장수를 모아 키우고 성을 넓혀 천하를 통일하는 것이 목표. 수백 명이 부딪히는 전투에서 두 장수를 직접 조작. 무료이며 코드, 그림, 소리를 모두 공개.
 
+**바로 하기: https://cnoru.github.io/three-kingdoms-yeoljin/**
+
 ![첫 화면](docs/images/title.jpg)
 
 ![전투 화면](docs/images/battle.jpg)
@@ -12,13 +14,23 @@
 
 ## 시작하는 법
 
-필요한 것: Windows, Edge 또는 Chrome, [Node.js](https://nodejs.org). 그래픽카드가 있는 PC 권장.
+키보드와 마우스가 있는 PC, Edge 또는 Chrome 필요. 그래픽카드가 있는 PC 권장.
+
+### 웹에서 하기
+
+- https://cnoru.github.io/three-kingdoms-yeoljin/ 열기. 설치 없음
+- 처음 한 번만 약 90MB 내려받음
+- 저장 위치: 사용한 브라우저 안. 브라우저에서 사이트 데이터를 지우면 저장도 사라짐
+
+### 내려받아서 하기
+
+Windows와 [Node.js](https://nodejs.org) 필요.
 
 1. Node.js 설치
 2. 이 페이지의 `Code` 단추에서 `Download ZIP`으로 내려받아 압축 풀기
 3. `게임 시작.cmd` 실행. 창을 닫으면 게임도 종료
 
-저장 파일 위치: `game/saves`
+저장 위치: `game/saves` 폴더
 
 ## 조작
 
@@ -51,6 +63,7 @@
 | 3D와 효과 | `game/src/gfx` |
 | 첫 화면의 수정본 주소 | `game/src/data/home.js`의 `FORK` |
 
+- 수정본을 웹에 올리기: 저장소의 `Settings` > `Pages`에서 `Branch`를 `main`으로 정하기
 - 고친 뒤 검사: `node --test game/test/battle.test.mjs` 형식으로 실행. 검사 파일은 `game/test`에 있음
 
 ## 라이선스

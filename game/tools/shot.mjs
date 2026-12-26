@@ -3,6 +3,7 @@
 // 자세한 조건은 LICENSE.md에 있습니다. 이 표시는 지울 수 없습니다.
 // Changed versions must also be free of charge and without ads, and must show the links to the original and to the changed version. See LICENSE.md.
 // 실제 그래픽카드로 게임 화면을 띄워 찍고 조작해 보는 도구. 설치가 필요 없다.
+// 환경 변수 SAMGUKJI_SOFT=1이면 그래픽카드를 쓰지 않는다. 아주 느리지만 모양과 주소는 똑같이 확인할 수 있다
 // 예: node tools/shot.mjs --url /dev/units.html --out a.png --wait "window.__ready" --w 1600 --h 900
 // 여러 단계: --steps steps.json  (배열: {do:'wait',ms} {do:'until',js,timeout} {do:'eval',js} {do:'shot',out}
 //   {do:'key',code:'KeyW',type:'down'|'up'|'press',hold:ms} {do:'mouse',type:'move'|'down'|'up'|'click',x,y,button:'left'|'right'} {do:'fps',ms})
@@ -47,7 +48,7 @@ async function windowDir(slot) {
 }
 export async function openPage(url, { w = 1600, h = 900, dpr = 1, gpu = true } = {}) {
   const free = await takeSlot(), dir = await windowDir(free.slot), keep = dir.includes('tk-profile-');
-  const child = spawn(EDGE, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--no-default-browser-check', ...GPU_STORE, '--disable-extensions', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', `--window-size=${w},${h}`, ...(gpu ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--disable-gpu']), 'about:blank'], { stdio: 'ignore', cwd: dir });
+  const child = spawn(EDGE, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--no-default-browser-check', ...GPU_STORE, '--disable-extensions', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', `--window-size=${w},${h}`, ...(process.env.SAMGUKJI_SOFT ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : gpu ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--disable-gpu']), 'about:blank'], { stdio: 'ignore', cwd: dir });
   const close = async () => { try { if (ws?.readyState === 1) { ws.onmessage = null; ws.send(JSON.stringify({ id: 1e9, method: 'Browser.close' })); for (let i = 0; i < 40 && fs.existsSync(path.join(dir, 'lockfile')); i++) await sleep(100); } } catch {} try { ws?.close(); } catch {} try { execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' }); } catch {} if (!keep) for (let i = 0; i < 10; i++) { try { fs.rmSync(dir, { recursive: true, force: true }); break; } catch { await sleep(150); } } free(); };
   let ws;
   try {

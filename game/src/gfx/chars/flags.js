@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { paintMaterial as pm } from '../paint.js';
 import { Layers, picture } from './sheets.js';
 import { MASK } from './figure.js';
+import { ASSETS } from '../../root.js';
 
 export const BIG = 0, SQUARE = 1, PENNANT = 2, TALL = 3;
 const SIZE = [[3.7, 2.72, 7.1], [1.24, 1, 4.05], [1.62, .9, 4.15], [.72, 1.9, 4.6]], W = 384, H = 288, MAXL = 56, MAXF = 220, NX = 14, NY = 7;   // 천의 너비, 높이, 깃대 끝 높이(m)
@@ -51,7 +52,7 @@ export class Flags {
   }
   // 붓글씨 글꼴을 읽은 다음에 그려야 한다. 화면 쪽(theme.css)이 이미 부른 글꼴이면 그것을 쓴다
   async fonts() {
-    const one = async (fam, file, text) => { try { if ((await document.fonts.load(`80px '${fam}'`, text)).length) return; const f = new FontFace(fam, `url(/assets/fonts/${file})`); document.fonts.add(await f.load()); } catch (e) { console.warn('글꼴을 못 읽었어요: ' + fam); } };
+    const one = async (fam, file, text) => { try { if ((await document.fonts.load(`80px '${fam}'`, text)).length) return; const f = new FontFace(fam, `url(${ASSETS}fonts/${file})`); document.fonts.add(await f.load()); } catch (e) { console.warn('글꼴을 못 읽었어요: ' + fam); } };
     return Flags.ready ||= Promise.race([Promise.all([one('Yuji Boku', 'yuji-boku-japanese-400.woff2', '劉'), one('Song Myung', 'song-myung-korean-400.woff2', '관우')]), new Promise(ok => setTimeout(ok, 4000))]);
   }
   // 그림 한 장. kind 모양, c 세력 { color, dark, light, ink }, han 큰 글자, name 이름 띠(큰 깃발만). 같은 것은 한 번만 그린다

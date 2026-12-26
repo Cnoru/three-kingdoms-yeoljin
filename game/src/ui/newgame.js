@@ -13,6 +13,7 @@ import { FACTIONS, CASTLE, START_YEAR, STARTS, WORLD, useWorld } from '../data/w
 import { reach } from '../world/map.js';
 import { flatMap, warmFlat } from './worldflat.js';
 import { years, startOf, sidesSay } from './starts.js';
+import { ASSETS } from '../root.js';
 
 // 고를 수 있는 군주와 나머지. 해를 고를 때마다 다시 채운다
 let LORDS = [], OTHERS = []; const deal = map => { useWorld(map); LORDS = startOf(map).lords; OTHERS = Object.keys(FACTIONS).filter(f => !LORDS.includes(f)); };
@@ -34,7 +35,7 @@ export function open(host, ctx, params = {}) {
 
   // 군주 카드. 고르지 않은 카드에는 어두운 초상과 이름만 보인다
   function card(f) {
-    const F = FACTIONS[f], L = OFFICER[F.lord], n = castlesOf(f).length, men = byForce(f).filter(o => o.id !== F.lord).sort((a, b) => !!b.famous - !!a.famous || b.str + b.lead + b.int - a.str - a.lead - a.int), art = h('div.art'); have(`/assets/portraits/${F.lord}.webp`).then(im => { if (im) art.style.backgroundImage = `url("${im.src}")`; });
+    const F = FACTIONS[f], L = OFFICER[F.lord], n = castlesOf(f).length, men = byForce(f).filter(o => o.id !== F.lord).sort((a, b) => !!b.famous - !!a.famous || b.str + b.lead + b.int - a.str - a.lead - a.int), art = h('div.art'); have(`${ASSETS}portraits/${F.lord}.webp`).then(im => { if (im) art.style.backgroundImage = `url("${im.src}")`; });
     const fact = (k, v) => h('div', h('span', k), h('b', v)), many = OTHERS.length > 6, way = reach(L.at), far = k => way.findIndex(x => CASTLE[x.id].f === k);      // 군주가 많으면 가까운 차례로 깃발과 이름만 적고, 어떤 군주인지는 말풍선으로
     const near = (many ? [...OTHERS].sort((a, b) => far(a) - far(b)) : OTHERS).map(k => h('p', { tip: many ? `<b>${FACTIONS[k].name}</b><br>${FACTIONS[k].desc}` : null }, flag(k, { w: '1.5rem' }), h('b', lordName(k)), many ? null : h('span', FACTIONS[k].desc)));
     return h('div.m-lord.pick', { role: 'radio', tabIndex: -1, 'data-f': f, 'data-fx': 'none', 'aria-label': `${L.name}. ${F.desc}`, style: { '--fc': F.color, '--fd': F.dark }, onclick: () => choose(f) }, h('div.in',

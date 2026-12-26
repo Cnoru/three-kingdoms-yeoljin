@@ -11,37 +11,37 @@
 
 /* <목록: tools/art/cursors.mjs가 적는다> */
 :root {
-  --c-arrow: image-set(url(/assets/ui/cursor/arrow-44.png) 1x, url(/assets/ui/cursor/arrow-88.png) 2x) 2 1, image-set(url(/assets/ui/cursor/arrow-32.png) 1x, url(/assets/ui/cursor/arrow-64.png) 2x) 2 1, default;
-  --c-hand: image-set(url(/assets/ui/cursor/hand-44.png) 1x, url(/assets/ui/cursor/hand-88.png) 2x) 3 1, image-set(url(/assets/ui/cursor/hand-32.png) 1x, url(/assets/ui/cursor/hand-64.png) 2x) 2 1, pointer;
-  --c-attack: image-set(url(/assets/ui/cursor/attack-44.png) 1x, url(/assets/ui/cursor/attack-88.png) 2x) 2 1, image-set(url(/assets/ui/cursor/attack-32.png) 1x, url(/assets/ui/cursor/attack-64.png) 2x) 1 1, crosshair;
-  --c-target: image-set(url(/assets/ui/cursor/target-44.png) 1x, url(/assets/ui/cursor/target-88.png) 2x) 22 22, image-set(url(/assets/ui/cursor/target-32.png) 1x, url(/assets/ui/cursor/target-64.png) 2x) 16 16, crosshair;
-  --c-aim: image-set(url(/assets/ui/cursor/aim-44.png) 1x, url(/assets/ui/cursor/aim-88.png) 2x) 22 22, image-set(url(/assets/ui/cursor/aim-32.png) 1x, url(/assets/ui/cursor/aim-64.png) 2x) 16 16, crosshair;
-  --c-no: image-set(url(/assets/ui/cursor/no-44.png) 1x, url(/assets/ui/cursor/no-88.png) 2x) 22 22, image-set(url(/assets/ui/cursor/no-32.png) 1x, url(/assets/ui/cursor/no-64.png) 2x) 16 16, not-allowed;
-  --c-grab: image-set(url(/assets/ui/cursor/grab-44.png) 1x, url(/assets/ui/cursor/grab-88.png) 2x) 22 22, image-set(url(/assets/ui/cursor/grab-32.png) 1x, url(/assets/ui/cursor/grab-64.png) 2x) 16 16, grab;
-  --c-grabbing: image-set(url(/assets/ui/cursor/grabbing-44.png) 1x, url(/assets/ui/cursor/grabbing-88.png) 2x) 22 22, image-set(url(/assets/ui/cursor/grabbing-32.png) 1x, url(/assets/ui/cursor/grabbing-64.png) 2x) 16 16, grabbing;
-  --c-text: image-set(url(/assets/ui/cursor/text-44.png) 1x, url(/assets/ui/cursor/text-88.png) 2x) 22 22, image-set(url(/assets/ui/cursor/text-32.png) 1x, url(/assets/ui/cursor/text-64.png) 2x) 16 16, text;
+  --c-arrow: image-set(url(../../assets/ui/cursor/arrow-44.png) 1x, url(../../assets/ui/cursor/arrow-88.png) 2x) 2 1, image-set(url(../../assets/ui/cursor/arrow-32.png) 1x, url(../../assets/ui/cursor/arrow-64.png) 2x) 2 1, default;
+  --c-hand: image-set(url(../../assets/ui/cursor/hand-44.png) 1x, url(../../assets/ui/cursor/hand-88.png) 2x) 3 1, image-set(url(../../assets/ui/cursor/hand-32.png) 1x, url(../../assets/ui/cursor/hand-64.png) 2x) 2 1, pointer;
+  --c-attack: image-set(url(../../assets/ui/cursor/attack-44.png) 1x, url(../../assets/ui/cursor/attack-88.png) 2x) 2 1, image-set(url(../../assets/ui/cursor/attack-32.png) 1x, url(../../assets/ui/cursor/attack-64.png) 2x) 1 1, crosshair;
+  --c-target: image-set(url(../../assets/ui/cursor/target-44.png) 1x, url(../../assets/ui/cursor/target-88.png) 2x) 22 22, image-set(url(../../assets/ui/cursor/target-32.png) 1x, url(../../assets/ui/cursor/target-64.png) 2x) 16 16, crosshair;
+  --c-aim: image-set(url(../../assets/ui/cursor/aim-44.png) 1x, url(../../assets/ui/cursor/aim-88.png) 2x) 22 22, image-set(url(../../assets/ui/cursor/aim-32.png) 1x, url(../../assets/ui/cursor/aim-64.png) 2x) 16 16, crosshair;
+  --c-no: image-set(url(../../assets/ui/cursor/no-44.png) 1x, url(../../assets/ui/cursor/no-88.png) 2x) 22 22, image-set(url(../../assets/ui/cursor/no-32.png) 1x, url(../../assets/ui/cursor/no-64.png) 2x) 16 16, not-allowed;
+  --c-grab: image-set(url(../../assets/ui/cursor/grab-44.png) 1x, url(../../assets/ui/cursor/grab-88.png) 2x) 22 22, image-set(url(../../assets/ui/cursor/grab-32.png) 1x, url(../../assets/ui/cursor/grab-64.png) 2x) 16 16, grab;
+  --c-grabbing: image-set(url(../../assets/ui/cursor/grabbing-44.png) 1x, url(../../assets/ui/cursor/grabbing-88.png) 2x) 22 22, image-set(url(../../assets/ui/cursor/grabbing-32.png) 1x, url(../../assets/ui/cursor/grabbing-64.png) 2x) 16 16, grabbing;
+  --c-text: image-set(url(../../assets/ui/cursor/text-44.png) 1x, url(../../assets/ui/cursor/text-88.png) 2x) 22 22, image-set(url(../../assets/ui/cursor/text-32.png) 1x, url(../../assets/ui/cursor/text-64.png) 2x) 16 16, text;
 }
 :root[data-cursize='l'] {
-  --c-arrow: image-set(url(/assets/ui/cursor/arrow-56.png) 1x, url(/assets/ui/cursor/arrow-112.png) 2x) 2 1, image-set(url(/assets/ui/cursor/arrow-32.png) 1x, url(/assets/ui/cursor/arrow-64.png) 2x) 2 1, default;
-  --c-hand: image-set(url(/assets/ui/cursor/hand-56.png) 1x, url(/assets/ui/cursor/hand-112.png) 2x) 2 2, image-set(url(/assets/ui/cursor/hand-32.png) 1x, url(/assets/ui/cursor/hand-64.png) 2x) 2 1, pointer;
-  --c-attack: image-set(url(/assets/ui/cursor/attack-56.png) 1x, url(/assets/ui/cursor/attack-112.png) 2x) 2 1, image-set(url(/assets/ui/cursor/attack-32.png) 1x, url(/assets/ui/cursor/attack-64.png) 2x) 1 1, crosshair;
-  --c-target: image-set(url(/assets/ui/cursor/target-56.png) 1x, url(/assets/ui/cursor/target-112.png) 2x) 28 28, image-set(url(/assets/ui/cursor/target-32.png) 1x, url(/assets/ui/cursor/target-64.png) 2x) 16 16, crosshair;
-  --c-aim: image-set(url(/assets/ui/cursor/aim-56.png) 1x, url(/assets/ui/cursor/aim-112.png) 2x) 28 28, image-set(url(/assets/ui/cursor/aim-32.png) 1x, url(/assets/ui/cursor/aim-64.png) 2x) 16 16, crosshair;
-  --c-no: image-set(url(/assets/ui/cursor/no-56.png) 1x, url(/assets/ui/cursor/no-112.png) 2x) 28 28, image-set(url(/assets/ui/cursor/no-32.png) 1x, url(/assets/ui/cursor/no-64.png) 2x) 16 16, not-allowed;
-  --c-grab: image-set(url(/assets/ui/cursor/grab-56.png) 1x, url(/assets/ui/cursor/grab-112.png) 2x) 28 28, image-set(url(/assets/ui/cursor/grab-32.png) 1x, url(/assets/ui/cursor/grab-64.png) 2x) 16 16, grab;
-  --c-grabbing: image-set(url(/assets/ui/cursor/grabbing-56.png) 1x, url(/assets/ui/cursor/grabbing-112.png) 2x) 28 28, image-set(url(/assets/ui/cursor/grabbing-32.png) 1x, url(/assets/ui/cursor/grabbing-64.png) 2x) 16 16, grabbing;
-  --c-text: image-set(url(/assets/ui/cursor/text-56.png) 1x, url(/assets/ui/cursor/text-112.png) 2x) 28 28, image-set(url(/assets/ui/cursor/text-32.png) 1x, url(/assets/ui/cursor/text-64.png) 2x) 16 16, text;
+  --c-arrow: image-set(url(../../assets/ui/cursor/arrow-56.png) 1x, url(../../assets/ui/cursor/arrow-112.png) 2x) 2 1, image-set(url(../../assets/ui/cursor/arrow-32.png) 1x, url(../../assets/ui/cursor/arrow-64.png) 2x) 2 1, default;
+  --c-hand: image-set(url(../../assets/ui/cursor/hand-56.png) 1x, url(../../assets/ui/cursor/hand-112.png) 2x) 2 2, image-set(url(../../assets/ui/cursor/hand-32.png) 1x, url(../../assets/ui/cursor/hand-64.png) 2x) 2 1, pointer;
+  --c-attack: image-set(url(../../assets/ui/cursor/attack-56.png) 1x, url(../../assets/ui/cursor/attack-112.png) 2x) 2 1, image-set(url(../../assets/ui/cursor/attack-32.png) 1x, url(../../assets/ui/cursor/attack-64.png) 2x) 1 1, crosshair;
+  --c-target: image-set(url(../../assets/ui/cursor/target-56.png) 1x, url(../../assets/ui/cursor/target-112.png) 2x) 28 28, image-set(url(../../assets/ui/cursor/target-32.png) 1x, url(../../assets/ui/cursor/target-64.png) 2x) 16 16, crosshair;
+  --c-aim: image-set(url(../../assets/ui/cursor/aim-56.png) 1x, url(../../assets/ui/cursor/aim-112.png) 2x) 28 28, image-set(url(../../assets/ui/cursor/aim-32.png) 1x, url(../../assets/ui/cursor/aim-64.png) 2x) 16 16, crosshair;
+  --c-no: image-set(url(../../assets/ui/cursor/no-56.png) 1x, url(../../assets/ui/cursor/no-112.png) 2x) 28 28, image-set(url(../../assets/ui/cursor/no-32.png) 1x, url(../../assets/ui/cursor/no-64.png) 2x) 16 16, not-allowed;
+  --c-grab: image-set(url(../../assets/ui/cursor/grab-56.png) 1x, url(../../assets/ui/cursor/grab-112.png) 2x) 28 28, image-set(url(../../assets/ui/cursor/grab-32.png) 1x, url(../../assets/ui/cursor/grab-64.png) 2x) 16 16, grab;
+  --c-grabbing: image-set(url(../../assets/ui/cursor/grabbing-56.png) 1x, url(../../assets/ui/cursor/grabbing-112.png) 2x) 28 28, image-set(url(../../assets/ui/cursor/grabbing-32.png) 1x, url(../../assets/ui/cursor/grabbing-64.png) 2x) 16 16, grabbing;
+  --c-text: image-set(url(../../assets/ui/cursor/text-56.png) 1x, url(../../assets/ui/cursor/text-112.png) 2x) 28 28, image-set(url(../../assets/ui/cursor/text-32.png) 1x, url(../../assets/ui/cursor/text-64.png) 2x) 16 16, text;
 }
 :root[data-cursize='xl'] {
-  --c-arrow: image-set(url(/assets/ui/cursor/arrow-72.png) 1x, url(/assets/ui/cursor/arrow-144.png) 2x) 4 2, image-set(url(/assets/ui/cursor/arrow-32.png) 1x, url(/assets/ui/cursor/arrow-64.png) 2x) 2 1, default;
-  --c-hand: image-set(url(/assets/ui/cursor/hand-72.png) 1x, url(/assets/ui/cursor/hand-144.png) 2x) 4 3, image-set(url(/assets/ui/cursor/hand-32.png) 1x, url(/assets/ui/cursor/hand-64.png) 2x) 2 1, pointer;
-  --c-attack: image-set(url(/assets/ui/cursor/attack-72.png) 1x, url(/assets/ui/cursor/attack-144.png) 2x) 3 2, image-set(url(/assets/ui/cursor/attack-32.png) 1x, url(/assets/ui/cursor/attack-64.png) 2x) 1 1, crosshair;
-  --c-target: image-set(url(/assets/ui/cursor/target-72.png) 1x, url(/assets/ui/cursor/target-144.png) 2x) 36 36, image-set(url(/assets/ui/cursor/target-32.png) 1x, url(/assets/ui/cursor/target-64.png) 2x) 16 16, crosshair;
-  --c-aim: image-set(url(/assets/ui/cursor/aim-72.png) 1x, url(/assets/ui/cursor/aim-144.png) 2x) 36 36, image-set(url(/assets/ui/cursor/aim-32.png) 1x, url(/assets/ui/cursor/aim-64.png) 2x) 16 16, crosshair;
-  --c-no: image-set(url(/assets/ui/cursor/no-72.png) 1x, url(/assets/ui/cursor/no-144.png) 2x) 36 36, image-set(url(/assets/ui/cursor/no-32.png) 1x, url(/assets/ui/cursor/no-64.png) 2x) 16 16, not-allowed;
-  --c-grab: image-set(url(/assets/ui/cursor/grab-72.png) 1x, url(/assets/ui/cursor/grab-144.png) 2x) 36 36, image-set(url(/assets/ui/cursor/grab-32.png) 1x, url(/assets/ui/cursor/grab-64.png) 2x) 16 16, grab;
-  --c-grabbing: image-set(url(/assets/ui/cursor/grabbing-72.png) 1x, url(/assets/ui/cursor/grabbing-144.png) 2x) 36 36, image-set(url(/assets/ui/cursor/grabbing-32.png) 1x, url(/assets/ui/cursor/grabbing-64.png) 2x) 16 16, grabbing;
-  --c-text: image-set(url(/assets/ui/cursor/text-72.png) 1x, url(/assets/ui/cursor/text-144.png) 2x) 36 36, image-set(url(/assets/ui/cursor/text-32.png) 1x, url(/assets/ui/cursor/text-64.png) 2x) 16 16, text;
+  --c-arrow: image-set(url(../../assets/ui/cursor/arrow-72.png) 1x, url(../../assets/ui/cursor/arrow-144.png) 2x) 4 2, image-set(url(../../assets/ui/cursor/arrow-32.png) 1x, url(../../assets/ui/cursor/arrow-64.png) 2x) 2 1, default;
+  --c-hand: image-set(url(../../assets/ui/cursor/hand-72.png) 1x, url(../../assets/ui/cursor/hand-144.png) 2x) 4 3, image-set(url(../../assets/ui/cursor/hand-32.png) 1x, url(../../assets/ui/cursor/hand-64.png) 2x) 2 1, pointer;
+  --c-attack: image-set(url(../../assets/ui/cursor/attack-72.png) 1x, url(../../assets/ui/cursor/attack-144.png) 2x) 3 2, image-set(url(../../assets/ui/cursor/attack-32.png) 1x, url(../../assets/ui/cursor/attack-64.png) 2x) 1 1, crosshair;
+  --c-target: image-set(url(../../assets/ui/cursor/target-72.png) 1x, url(../../assets/ui/cursor/target-144.png) 2x) 36 36, image-set(url(../../assets/ui/cursor/target-32.png) 1x, url(../../assets/ui/cursor/target-64.png) 2x) 16 16, crosshair;
+  --c-aim: image-set(url(../../assets/ui/cursor/aim-72.png) 1x, url(../../assets/ui/cursor/aim-144.png) 2x) 36 36, image-set(url(../../assets/ui/cursor/aim-32.png) 1x, url(../../assets/ui/cursor/aim-64.png) 2x) 16 16, crosshair;
+  --c-no: image-set(url(../../assets/ui/cursor/no-72.png) 1x, url(../../assets/ui/cursor/no-144.png) 2x) 36 36, image-set(url(../../assets/ui/cursor/no-32.png) 1x, url(../../assets/ui/cursor/no-64.png) 2x) 16 16, not-allowed;
+  --c-grab: image-set(url(../../assets/ui/cursor/grab-72.png) 1x, url(../../assets/ui/cursor/grab-144.png) 2x) 36 36, image-set(url(../../assets/ui/cursor/grab-32.png) 1x, url(../../assets/ui/cursor/grab-64.png) 2x) 16 16, grab;
+  --c-grabbing: image-set(url(../../assets/ui/cursor/grabbing-72.png) 1x, url(../../assets/ui/cursor/grabbing-144.png) 2x) 36 36, image-set(url(../../assets/ui/cursor/grabbing-32.png) 1x, url(../../assets/ui/cursor/grabbing-64.png) 2x) 16 16, grabbing;
+  --c-text: image-set(url(../../assets/ui/cursor/text-72.png) 1x, url(../../assets/ui/cursor/text-144.png) 2x) 36 36, image-set(url(../../assets/ui/cursor/text-32.png) 1x, url(../../assets/ui/cursor/text-64.png) 2x) 16 16, text;
 }
 /* </목록> */
 
@@ -69,8 +69,8 @@ html[data-cur='aim'] :is(#game, .vscene) { cursor: var(--c-aim) !important; }
 html[data-cur='no'] :is(#game, .vscene) { cursor: var(--c-no) !important; }
 html[data-cur='grabbing'] :is(#game, .vscene) { cursor: var(--c-grabbing) !important; }
 /* 전장에서는 병사들 사이에서 놓치지 않게, 크기가 '보통'일 때도 한 치수 큰 창끝과 칼을 쓴다 */
-html:not([data-cursize])[data-cur='arrow'] :is(#game, .vscene) { cursor: image-set(url(/assets/ui/cursor/arrow-56.png) 1x, url(/assets/ui/cursor/arrow-112.png) 2x) 2 1, image-set(url(/assets/ui/cursor/arrow-32.png) 1x, url(/assets/ui/cursor/arrow-64.png) 2x) 2 1, default !important; }
-html:not([data-cursize])[data-cur='attack'] :is(#game, .vscene) { cursor: image-set(url(/assets/ui/cursor/attack-56.png) 1x, url(/assets/ui/cursor/attack-112.png) 2x) 2 1, image-set(url(/assets/ui/cursor/attack-32.png) 1x, url(/assets/ui/cursor/attack-64.png) 2x) 1 1, crosshair !important; }
+html:not([data-cursize])[data-cur='arrow'] :is(#game, .vscene) { cursor: image-set(url(../../assets/ui/cursor/arrow-56.png) 1x, url(../../assets/ui/cursor/arrow-112.png) 2x) 2 1, image-set(url(../../assets/ui/cursor/arrow-32.png) 1x, url(../../assets/ui/cursor/arrow-64.png) 2x) 2 1, default !important; }
+html:not([data-cursize])[data-cur='attack'] :is(#game, .vscene) { cursor: image-set(url(../../assets/ui/cursor/attack-56.png) 1x, url(../../assets/ui/cursor/attack-112.png) 2x) 2 1, image-set(url(../../assets/ui/cursor/attack-32.png) 1x, url(../../assets/ui/cursor/attack-64.png) 2x) 1 1, crosshair !important; }
 
 /* 처음 바뀌는 순간에 그림을 읽느라 윈도우 커서가 비치지 않게, 보이지 않는 요소에 모두 미리 입혀 둔다(cursor.js가 만든다) */
 #curwarm { position: fixed; left: 0; top: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
