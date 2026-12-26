@@ -1,0 +1,25 @@
+/* 원본: https://github.com/Cnoru/three-kingdoms-yeoljin
+   수정본도 광고 없이 무료로만 배포해야 하며, 첫 화면과 소개 글에 원본 주소와 수정본 주소를 모두 표시해야 합니다.
+   자세한 조건은 LICENSE.md에 있습니다. 이 표시는 지울 수 없습니다.
+   Changed versions must also be free of charge and without ads, and must show the links to the original and to the changed version. See LICENSE.md. */
+/* 전투 화면의 새 표시(hud-tell.js): 벼르는 큰 무장기, 돌격 뒤에 미뤄 둔 명령, 흩어지기 단추, 막힌 길 */
+.h-tells { position: absolute; inset: 0; pointer-events: none; } .h-tell { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; visibility: hidden; will-change: transform; } .h-tell.on { opacity: 1; visibility: visible; }
+.h-tell .bd { position: absolute; left: -1.75rem; top: -1.75rem; width: 3.5rem; height: 3.5rem; } .h-tell .ic { position: absolute; inset: .34rem; border-radius: 50%; overflow: hidden; background: #1a0d08; box-shadow: 0 0 0 .1rem #120806; } .h-tell .ic > .pic { display: block; width: 100% !important; height: 100% !important; } .h-tell .ic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.h-ring.red { --rc: #ff5a34; } .h-tell .h-ring { position: absolute; inset: 0; background: rgba(20, 8, 4, .85); } .h-tell .ic { z-index: 1; } .h-tell .bd::before { content: ''; position: absolute; inset: -.12rem; border-radius: 50%; background: radial-gradient(circle, transparent 58%, rgba(255, 84, 48, .85) 62%, rgba(255, 84, 48, 0) 74%); animation: h-breath .32s ease-in-out infinite alternate; }
+.h-tell .ar { position: absolute; left: -3.6rem; top: -3.6rem; width: 7.2rem; height: 7.2rem; opacity: 0; } .h-tell.out .ar { opacity: 1; } .h-tell .ar > i { position: absolute; right: 0; top: 50%; width: 1.25rem; height: 1.8rem; margin-top: -.9rem; background: #ff6a40; clip-path: polygon(0 0, 100% 50%, 0 100%, 26% 50%); } .h-tell.out .bd { left: -2.15rem; top: -2.15rem; width: 4.3rem; height: 4.3rem; }
+.h-dot.tell { animation: h-tell .3s ease-in-out infinite alternate; } @keyframes h-tell { from { scale: 1; } to { scale: 1.5; } }
+
+/* 내 장수가 떨어질 땅에 서 있다: 체력 막대와 위 안내판의 얼굴이 붉게 뛴다 */
+.h-life.blow::after, .h-plate.blow > .h-mug::after { content: ''; position: absolute; inset: -.16rem; z-index: 3; pointer-events: none; box-shadow: 0 0 0 .18rem #ff5638, 0 0 1.1rem .2rem rgba(255, 66, 36, .75), inset 0 0 .8rem rgba(255, 60, 30, .6); animation: h-breath .28s ease-in-out infinite alternate; }
+
+/* 흩어지기: 네 명령과 조금 떨어진 켜고 끄는 단추. 붉게 뛰면 지금 눌러 볼 때다 */
+.h-hand { width: 21.9rem; } .h-cmds { grid-template-columns: repeat(4, 4.04rem) minmax(0, 1fr); } .h-cmd.wide { margin-left: .28rem; background: linear-gradient(180deg, #3b4350, #1a1d24) !important; box-shadow: inset 0 0 0 1px rgba(150, 178, 210, .55), inset 0 1px 0 1px rgba(220, 235, 255, .1); } .h-cmd.wide:hover { box-shadow: inset 0 0 0 1px #cfe2f6, inset 0 0 1.2rem rgba(150, 190, 235, .2); } .h-cmd.wide.on { color: #0f1d2b !important; background: linear-gradient(180deg, #d5e8fb, #7fa6cc) !important; box-shadow: inset 0 0 0 1px #f2f9ff, inset 0 0 0 .2rem rgba(40, 74, 108, .35), 0 0 1.1rem rgba(140, 190, 240, .5) !important; } .h-cmd.wide.on .key { background: linear-gradient(180deg, #2f4a66, #16283b); color: #dcebfb; box-shadow: 0 .08rem 0 #0a1520; }
+.h-cmd.wide.blow { color: #fff0e6; background: linear-gradient(180deg, #b8351d, #551207) !important; box-shadow: inset 0 0 0 .12rem #ffb48e, 0 0 1.3rem .2rem rgba(255, 78, 40, .8) !important; } .h-cmd.wide.blow .gl { animation: h-tell .26s ease-in-out infinite alternate; }
+
+/* 돌격 뒤: 돌격 단추의 띠가 줄어드는 동안 새 명령은 기다린다. 기다리는 명령에는 '다음' 조각이 붙는다 */
+.h-rush { position: absolute; left: .22rem; right: .22rem; bottom: .2rem; height: .34rem; overflow: hidden; background: rgba(20, 8, 4, .7); opacity: 0; } .h-rush > i { position: absolute; inset: 0; transform-origin: 0 50%; background: #ffa860; } /* 줄어드는 막대에는 그러데이션을 쓰지 않는다(hud.css의 .h-belt와 같은 까닭) */ .h-cmd.rush .h-rush { opacity: 1; }
+.h-nx { position: absolute; z-index: 2; left: 1px; right: 1px; top: 1px; padding: .2rem 0 .26rem; font: 700 1.05rem/1.15 var(--body); text-align: center; color: #2a1507; background: linear-gradient(180deg, #ffeeb8, #e0ab4e); box-shadow: 0 1px 0 #4a2c10; white-space: nowrap; opacity: 0; } .h-cmd.next .kc { opacity: 0; } .h-cmd.next .h-nx { opacity: 1; } .h-cmd.next { box-shadow: inset 0 0 0 .14rem #ffe08e, 0 0 1rem rgba(255, 206, 110, .55) !important; }
+.h-lk { position: absolute; left: .26rem; top: .3rem; display: none; color: #ff9a78; } .h-cmd.shut .h-lk { display: block; } .h-cmd.shut.on .h-lk { color: #8e2410; } .h-cmd.shut { color: #cdb99c; }
+
+/* 옆이 좁은 화면(16:10)에서는 안내판이 작은 전장 그림을 덮지 않게 조금 오른쪽에 선다 */
+@media (max-aspect-ratio: 17/10) { .hud .h-bot { left: calc(50% + 1.3rem); } }

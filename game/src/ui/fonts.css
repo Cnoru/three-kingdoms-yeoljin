@@ -1,0 +1,16 @@
+/* 원본: https://github.com/Cnoru/three-kingdoms-yeoljin
+   수정본도 광고 없이 무료로만 배포해야 하며, 첫 화면과 소개 글에 원본 주소와 수정본 주소를 모두 표시해야 합니다.
+   자세한 조건은 LICENSE.md에 있습니다. 이 표시는 지울 수 없습니다.
+   Changed versions must also be free of charge and without ads, and must show the links to the original and to the changed version. See LICENSE.md. */
+/* 글꼴. 파일과 허락 글(SIL OFL 1.1)은 assets/fonts에 있다. 빠진 글자가 없는지는 tools/art/ui-font.mjs가 본다.
+   뒤에 적은 규칙이 이기므로 영어와 숫자 조각을 한글 조각 뒤에 둔다. 처음 화면이 뜨기 전에 읽히게 index.html에서 미리 부른다. */
+@font-face { font-family: 'Song Myung'; font-weight: 400; font-display: block; src: url('/assets/fonts/song-myung-korean-400.woff2') format('woff2'); }
+@font-face { font-family: 'Song Myung'; font-weight: 400; font-display: block; src: url('/assets/fonts/song-myung-latin-400.woff2') format('woff2'); unicode-range: U+0000-00B6, U+00B8-00FF, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Gowun Batang'; font-weight: 400; font-display: block; src: url('/assets/fonts/gowun-batang-korean-400.woff2') format('woff2'); }
+@font-face { font-family: 'Gowun Batang'; font-weight: 700; font-display: block; src: url('/assets/fonts/gowun-batang-korean-700.woff2') format('woff2'); }
+@font-face { font-family: 'Gowun Batang'; font-weight: 400; font-display: block; src: url('/assets/fonts/gowun-batang-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Gowun Batang'; font-weight: 700; font-display: block; src: url('/assets/fonts/gowun-batang-latin-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'East Sea Dokdo'; font-weight: 400; font-display: block; src: url('/assets/fonts/east-sea-dokdo-korean-400.woff2') format('woff2'); }
+@font-face { font-family: 'East Sea Dokdo'; font-weight: 400; font-display: block; src: url('/assets/fonts/east-sea-dokdo-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2212; }
+/* 한자만 맡는다. 여기 없는 한자(龐 蒯 邢 闞 鄴 邳)는 theme.css의 --hanja에 적힌 다음 글꼴로 넘어간다 */
+@font-face { font-family: 'Yuji Boku'; font-weight: 400; font-display: block; src: url('/assets/fonts/yuji-boku-japanese-400.woff2') format('woff2'); unicode-range: U+2E80-2FDF, U+3005-3007, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF; }

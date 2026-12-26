@@ -1,0 +1,7 @@
+# 저장 파일과 게임 창이 쓰는 폴더
+/game/saves/
+/game/.window/
+
+# 도구가 남기는 앞 판
+*.before
+*.log

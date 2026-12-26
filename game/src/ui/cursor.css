@@ -1,0 +1,79 @@
+/* 원본: https://github.com/Cnoru/three-kingdoms-yeoljin
+   수정본도 광고 없이 무료로만 배포해야 하며, 첫 화면과 소개 글에 원본 주소와 수정본 주소를 모두 표시해야 합니다.
+   자세한 조건은 LICENSE.md에 있습니다. 이 표시는 지울 수 없습니다.
+   Changed versions must also be free of charge and without ads, and must show the links to the original and to the changed version. See LICENSE.md. */
+/* 우리 커서. 브라우저의 진짜 커서(CSS)라서 손을 늦게 따라오지 않는다. 그림은 assets/ui/cursor/<이름>-<크기>.png
+   - 어느 요소에서든 윈도우 커서가 나오지 않게 맨 먼저 모두 물려받게 하고(다른 파일의 cursor: pointer도 이긴다), 누를 수 있는 것만 바꾼다
+   - 다른 파일에 적힌 cursor: pointer, help, grab, not-allowed는 cursor.js가 읽어서 같은 요소에 우리 그림을 입힌다
+   - 32px보다 큰 커서가 창의 오른쪽이나 아래 끝에 걸치면 브라우저가 그 그림을 건너뛰므로, 목록의 둘째로 32px 것을 둔다
+   - 전투에서는 fight.js가 <html data-cur="arrow | attack | target | aim | no | grabbing">으로 전장 위의 모양을 바꾼다
+   손으로 정하려면 요소에 data-cur="hand | no | grab | arrow"를 적는다 */
+
+/* <목록: tools/art/cursors.mjs가 적는다> */
+:root {
+  --c-arrow: image-set(url(/assets/ui/cursor/arrow-44.png) 1x, url(/assets/ui/cursor/arrow-88.png) 2x) 2 1, image-set(url(/assets/ui/cursor/arrow-32.png) 1x, url(/assets/ui/cursor/arrow-64.png) 2x) 2 1, default;
+  --c-hand: image-set(url(/assets/ui/cursor/hand-44.png) 1x, url(/assets/ui/cursor/hand-88.png) 2x) 3 1, image-set(url(/assets/ui/cursor/hand-32.png) 1x, url(/assets/ui/cursor/hand-64.png) 2x) 2 1, pointer;
+  --c-attack: image-set(url(/assets/ui/cursor/attack-44.png) 1x, url(/assets/ui/cursor/attack-88.png) 2x) 2 1, image-set(url(/assets/ui/cursor/attack-32.png) 1x, url(/assets/ui/cursor/attack-64.png) 2x) 1 1, crosshair;
+  --c-target: image-set(url(/assets/ui/cursor/target-44.png) 1x, url(/assets/ui/cursor/target-88.png) 2x) 22 22, image-set(url(/assets/ui/cursor/target-32.png) 1x, url(/assets/ui/cursor/target-64.png) 2x) 16 16, crosshair;
+  --c-aim: image-set(url(/assets/ui/cursor/aim-44.png) 1x, url(/assets/ui/cursor/aim-88.png) 2x) 22 22, image-set(url(/assets/ui/cursor/aim-32.png) 1x, url(/assets/ui/cursor/aim-64.png) 2x) 16 16, crosshair;
+  --c-no: image-set(url(/assets/ui/cursor/no-44.png) 1x, url(/assets/ui/cursor/no-88.png) 2x) 22 22, image-set(url(/assets/ui/cursor/no-32.png) 1x, url(/assets/ui/cursor/no-64.png) 2x) 16 16, not-allowed;
+  --c-grab: image-set(url(/assets/ui/cursor/grab-44.png) 1x, url(/assets/ui/cursor/grab-88.png) 2x) 22 22, image-set(url(/assets/ui/cursor/grab-32.png) 1x, url(/assets/ui/cursor/grab-64.png) 2x) 16 16, grab;
+  --c-grabbing: image-set(url(/assets/ui/cursor/grabbing-44.png) 1x, url(/assets/ui/cursor/grabbing-88.png) 2x) 22 22, image-set(url(/assets/ui/cursor/grabbing-32.png) 1x, url(/assets/ui/cursor/grabbing-64.png) 2x) 16 16, grabbing;
+  --c-text: image-set(url(/assets/ui/cursor/text-44.png) 1x, url(/assets/ui/cursor/text-88.png) 2x) 22 22, image-set(url(/assets/ui/cursor/text-32.png) 1x, url(/assets/ui/cursor/text-64.png) 2x) 16 16, text;
+}
+:root[data-cursize='l'] {
+  --c-arrow: image-set(url(/assets/ui/cursor/arrow-56.png) 1x, url(/assets/ui/cursor/arrow-112.png) 2x) 2 1, image-set(url(/assets/ui/cursor/arrow-32.png) 1x, url(/assets/ui/cursor/arrow-64.png) 2x) 2 1, default;
+  --c-hand: image-set(url(/assets/ui/cursor/hand-56.png) 1x, url(/assets/ui/cursor/hand-112.png) 2x) 2 2, image-set(url(/assets/ui/cursor/hand-32.png) 1x, url(/assets/ui/cursor/hand-64.png) 2x) 2 1, pointer;
+  --c-attack: image-set(url(/assets/ui/cursor/attack-56.png) 1x, url(/assets/ui/cursor/attack-112.png) 2x) 2 1, image-set(url(/assets/ui/cursor/attack-32.png) 1x, url(/assets/ui/cursor/attack-64.png) 2x) 1 1, crosshair;
+  --c-target: image-set(url(/assets/ui/cursor/target-56.png) 1x, url(/assets/ui/cursor/target-112.png) 2x) 28 28, image-set(url(/assets/ui/cursor/target-32.png) 1x, url(/assets/ui/cursor/target-64.png) 2x) 16 16, crosshair;
+  --c-aim: image-set(url(/assets/ui/cursor/aim-56.png) 1x, url(/assets/ui/cursor/aim-112.png) 2x) 28 28, image-set(url(/assets/ui/cursor/aim-32.png) 1x, url(/assets/ui/cursor/aim-64.png) 2x) 16 16, crosshair;
+  --c-no: image-set(url(/assets/ui/cursor/no-56.png) 1x, url(/assets/ui/cursor/no-112.png) 2x) 28 28, image-set(url(/assets/ui/cursor/no-32.png) 1x, url(/assets/ui/cursor/no-64.png) 2x) 16 16, not-allowed;
+  --c-grab: image-set(url(/assets/ui/cursor/grab-56.png) 1x, url(/assets/ui/cursor/grab-112.png) 2x) 28 28, image-set(url(/assets/ui/cursor/grab-32.png) 1x, url(/assets/ui/cursor/grab-64.png) 2x) 16 16, grab;
+  --c-grabbing: image-set(url(/assets/ui/cursor/grabbing-56.png) 1x, url(/assets/ui/cursor/grabbing-112.png) 2x) 28 28, image-set(url(/assets/ui/cursor/grabbing-32.png) 1x, url(/assets/ui/cursor/grabbing-64.png) 2x) 16 16, grabbing;
+  --c-text: image-set(url(/assets/ui/cursor/text-56.png) 1x, url(/assets/ui/cursor/text-112.png) 2x) 28 28, image-set(url(/assets/ui/cursor/text-32.png) 1x, url(/assets/ui/cursor/text-64.png) 2x) 16 16, text;
+}
+:root[data-cursize='xl'] {
+  --c-arrow: image-set(url(/assets/ui/cursor/arrow-72.png) 1x, url(/assets/ui/cursor/arrow-144.png) 2x) 4 2, image-set(url(/assets/ui/cursor/arrow-32.png) 1x, url(/assets/ui/cursor/arrow-64.png) 2x) 2 1, default;
+  --c-hand: image-set(url(/assets/ui/cursor/hand-72.png) 1x, url(/assets/ui/cursor/hand-144.png) 2x) 4 3, image-set(url(/assets/ui/cursor/hand-32.png) 1x, url(/assets/ui/cursor/hand-64.png) 2x) 2 1, pointer;
+  --c-attack: image-set(url(/assets/ui/cursor/attack-72.png) 1x, url(/assets/ui/cursor/attack-144.png) 2x) 3 2, image-set(url(/assets/ui/cursor/attack-32.png) 1x, url(/assets/ui/cursor/attack-64.png) 2x) 1 1, crosshair;
+  --c-target: image-set(url(/assets/ui/cursor/target-72.png) 1x, url(/assets/ui/cursor/target-144.png) 2x) 36 36, image-set(url(/assets/ui/cursor/target-32.png) 1x, url(/assets/ui/cursor/target-64.png) 2x) 16 16, crosshair;
+  --c-aim: image-set(url(/assets/ui/cursor/aim-72.png) 1x, url(/assets/ui/cursor/aim-144.png) 2x) 36 36, image-set(url(/assets/ui/cursor/aim-32.png) 1x, url(/assets/ui/cursor/aim-64.png) 2x) 16 16, crosshair;
+  --c-no: image-set(url(/assets/ui/cursor/no-72.png) 1x, url(/assets/ui/cursor/no-144.png) 2x) 36 36, image-set(url(/assets/ui/cursor/no-32.png) 1x, url(/assets/ui/cursor/no-64.png) 2x) 16 16, not-allowed;
+  --c-grab: image-set(url(/assets/ui/cursor/grab-72.png) 1x, url(/assets/ui/cursor/grab-144.png) 2x) 36 36, image-set(url(/assets/ui/cursor/grab-32.png) 1x, url(/assets/ui/cursor/grab-64.png) 2x) 16 16, grab;
+  --c-grabbing: image-set(url(/assets/ui/cursor/grabbing-72.png) 1x, url(/assets/ui/cursor/grabbing-144.png) 2x) 36 36, image-set(url(/assets/ui/cursor/grabbing-32.png) 1x, url(/assets/ui/cursor/grabbing-64.png) 2x) 16 16, grabbing;
+  --c-text: image-set(url(/assets/ui/cursor/text-72.png) 1x, url(/assets/ui/cursor/text-144.png) 2x) 36 36, image-set(url(/assets/ui/cursor/text-32.png) 1x, url(/assets/ui/cursor/text-64.png) 2x) 16 16, text;
+}
+/* </목록> */
+
+*, *::before, *::after { cursor: inherit !important; }
+html { cursor: var(--c-arrow) !important; }
+button, a, label, select, summary, [role='button'], [role='tab'], [role='option'], [role='radio'], [role='checkbox'], [role='switch'], [role='menuitem'], [role='slider'], input[type='range'], input[type='checkbox'], input[type='radio'], .btn, .pick, .tab, .chip { cursor: var(--c-hand) !important; }
+input:not([type]), input[type='text'], input[type='search'], textarea { cursor: var(--c-text) !important; }
+/* 막힌 단추 위에서는 잿빛 금지 */
+button:disabled, input:disabled, select:disabled, .btn[aria-disabled='true'], .pick[aria-disabled='true'], .tab[aria-disabled='true'], .chip[aria-disabled='true'], [role='button'][aria-disabled='true'], [role='option'][aria-disabled='true'] { cursor: var(--c-no) !important; }
+/* 코드가 style.cursor로 바꾸는 것(지도에서 성 위에 올리기, 지도 끌기) */
+[style*='cursor: pointer'] { cursor: var(--c-hand) !important; }
+[style*='cursor: grab'] { cursor: var(--c-grab) !important; }
+[style*='cursor: grabbing'] { cursor: var(--c-grabbing) !important; }
+[style*='cursor: not-allowed'] { cursor: var(--c-no) !important; }
+/* 손으로 정한 것 */
+:not(html)[data-cur='arrow'] { cursor: var(--c-arrow) !important; }
+:not(html)[data-cur='hand'] { cursor: var(--c-hand) !important; }
+:not(html)[data-cur='no'] { cursor: var(--c-no) !important; }
+:not(html)[data-cur='grab'] { cursor: var(--c-grab) !important; }
+/* 전장 위(#game)와, 판이 시작된 뒤에도 잠깐 남아 있는 맞붙기 화면(.vscene) 위. 이 둘에만 걸리므로 바꿀 때 화면 전체를 다시 셈하지 않는다 */
+html[data-cur='arrow'] :is(#game, .vscene) { cursor: var(--c-arrow) !important; }
+html[data-cur='attack'] :is(#game, .vscene) { cursor: var(--c-attack) !important; }
+html[data-cur='target'] :is(#game, .vscene) { cursor: var(--c-target) !important; }
+html[data-cur='aim'] :is(#game, .vscene) { cursor: var(--c-aim) !important; }
+html[data-cur='no'] :is(#game, .vscene) { cursor: var(--c-no) !important; }
+html[data-cur='grabbing'] :is(#game, .vscene) { cursor: var(--c-grabbing) !important; }
+/* 전장에서는 병사들 사이에서 놓치지 않게, 크기가 '보통'일 때도 한 치수 큰 창끝과 칼을 쓴다 */
+html:not([data-cursize])[data-cur='arrow'] :is(#game, .vscene) { cursor: image-set(url(/assets/ui/cursor/arrow-56.png) 1x, url(/assets/ui/cursor/arrow-112.png) 2x) 2 1, image-set(url(/assets/ui/cursor/arrow-32.png) 1x, url(/assets/ui/cursor/arrow-64.png) 2x) 2 1, default !important; }
+html:not([data-cursize])[data-cur='attack'] :is(#game, .vscene) { cursor: image-set(url(/assets/ui/cursor/attack-56.png) 1x, url(/assets/ui/cursor/attack-112.png) 2x) 2 1, image-set(url(/assets/ui/cursor/attack-32.png) 1x, url(/assets/ui/cursor/attack-64.png) 2x) 1 1, crosshair !important; }
+
+/* 처음 바뀌는 순간에 그림을 읽느라 윈도우 커서가 비치지 않게, 보이지 않는 요소에 모두 미리 입혀 둔다(cursor.js가 만든다) */
+#curwarm { position: fixed; left: 0; top: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
+#curwarm > [data-c='arrow'] { cursor: var(--c-arrow) !important; } #curwarm > [data-c='hand'] { cursor: var(--c-hand) !important; } #curwarm > [data-c='attack'] { cursor: var(--c-attack) !important; }
+#curwarm > [data-c='target'] { cursor: var(--c-target) !important; } #curwarm > [data-c='aim'] { cursor: var(--c-aim) !important; } #curwarm > [data-c='no'] { cursor: var(--c-no) !important; }
+#curwarm > [data-c='grab'] { cursor: var(--c-grab) !important; } #curwarm > [data-c='grabbing'] { cursor: var(--c-grabbing) !important; } #curwarm > [data-c='text'] { cursor: var(--c-text) !important; }

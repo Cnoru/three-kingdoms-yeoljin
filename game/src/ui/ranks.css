@@ -1,0 +1,12 @@
+/* 원본: https://github.com/Cnoru/three-kingdoms-yeoljin
+   수정본도 광고 없이 무료로만 배포해야 하며, 첫 화면과 소개 글에 원본 주소와 수정본 주소를 모두 표시해야 합니다.
+   자세한 조건은 LICENSE.md에 있습니다. 이 표시는 지울 수 없습니다.
+   Changed versions must also be free of charge and without ads, and must show the links to the original and to the changed version. See LICENSE.md. */
+/* 싸움 앞뒤의 작은 조각(ranks.js): '앞'과 '뒤', 그림이 없는 군사기의 글자 */
+span.pic { display: inline-block; flex: none; line-height: 0; } span.pic img { display: block; width: 100%; height: 100%; object-fit: cover; }      /* hud.css와 같은 규칙. 전투를 한 번도 열지 않았을 때를 위해 여기에도 둔다 */
+.rk-post { flex: none; display: inline-grid; place-items: center; box-sizing: border-box; min-width: 1.75rem; height: 1.42rem; padding: 0 .3rem .08rem; border: 0; font: 700 1rem/1 var(--body); color: #ffe9c9; background: linear-gradient(180deg, #8d4a26, #54250f); box-shadow: inset 0 0 0 1px rgba(255, 196, 130, .75), 0 0 0 1px rgba(8, 5, 3, .7); } button.rk-post { cursor: pointer; } button.rk-post:hover { background: linear-gradient(180deg, #b7683a, #74361a); } .rk-post.back { color: #dcebfb; background: linear-gradient(180deg, #3f5f80, #20344a); box-shadow: inset 0 0 0 1px rgba(160, 200, 236, .75), 0 0 0 1px rgba(8, 5, 3, .7); } button.rk-post.back:hover { background: linear-gradient(180deg, #557da6, #2d4965); } .rk-post:focus-visible, .rk-o:focus-visible, .rk-me:focus-visible { outline: .13rem solid rgba(255, 224, 150, .95); outline-offset: .12rem; }
+
+/* 작은 단추 둘은 보이는 것보다 넓게 눌린다: 1280x720에서는 높이가 15px뿐이다 */
+button.rk-post, .pb-kind { position: relative; } button.rk-post::before, .pb-kind::before { content: ''; position: absolute; inset: -.45rem -.2rem; }
+
+.rk-sign { display: grid; place-items: center; width: 100%; height: 100%; } .rk-sign > .han { font-size: 2.5rem; line-height: 1; color: #e9c67a; text-shadow: 0 .12rem .3rem #000; }

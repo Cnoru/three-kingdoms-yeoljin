@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- 원본: https://github.com/Cnoru/three-kingdoms-yeoljin
+     수정본도 광고 없이 무료로만 배포해야 하며, 첫 화면과 소개 글에 원본 주소와 수정본 주소를 모두 표시해야 합니다.
+     자세한 조건은 LICENSE.md에 있습니다. 이 표시는 지울 수 없습니다.
+     Changed versions must also be free of charge and without ads, and must show the links to the original and to the changed version. See LICENSE.md. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>삼국열진</title>
+<link rel="icon" type="image/png" href="/assets/ui/icon.png">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/east-sea-dokdo-korean-400.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/song-myung-korean-400.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/gowun-batang-korean-400.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/gowun-batang-korean-700.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/yuji-boku-japanese-400.woff2">
+<link rel="stylesheet" href="/src/ui/theme.css">
+<link rel="stylesheet" href="/src/ui/cursor.css">
+<link rel="preload" as="image" href="/assets/ui/cursor/arrow-44.png">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
+<style>
+#boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.5rem; background: radial-gradient(90% 90% at 50% 46%, rgba(20, 13, 9, .2), rgba(5, 3, 2, .92)), url('/assets/ui/lacquer.webp') 50% 0 / 44rem #0d0907; color: #c0ae8e; font: 400 1.25rem 'Song Myung', serif; letter-spacing: .04em; transition: opacity .5s; z-index: 99; }
+/* 다음 화면이 열리는 동안: 뒤가 미리 그려지도록 아주 조금만 비친다(눈에는 보이지 않는다) */
+#boot.thin { opacity: .996; }
+#boot.off { opacity: 0; pointer-events: none; }
+/* 걷힐 때 가운데의 글씨가 먼저 사라진다. 첫 화면의 큰 글씨와 겹쳐 보이지 않게 */
+#boot > * { transition: opacity .14s; } #boot.off > * { opacity: 0; }
+#boot b { font: 400 9.4rem/.9 'East Sea Dokdo', serif; letter-spacing: 0; background: linear-gradient(176deg, #fffaf0 22%, #f7e3b4 48%, #d9a25a 74%, #a35a2a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#boot > i { position: relative; width: 24rem; height: max(2px, .13rem); overflow: hidden; background: rgba(201, 164, 92, .26); } #boot > i::before { content: ''; position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, #f4dda4, transparent); animation: boot 1.25s cubic-bezier(.5, 0, .5, 1) infinite; } @keyframes boot { from { transform: translateX(-110%); } to { transform: translateX(330%); } }
+#boot.off > i::before { animation: none; }
+/* 화면을 바꾸다가 오래 걸릴 때: 덮인 어둠 위에 말만 */
+#boot.dark { background: none; color: #e6d3a8; transition-duration: .25s; padding-top: 7rem; } #boot.dark b { display: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="ui"></div>
+<div id="boot"><b>삼국열진</b><i></i><span id="bootmsg">천하를 펼치는 중</span></div>
+<script>function again() { try { const n = +sessionStorage.getItem('again') || 0; if (n < 2) { sessionStorage.setItem('again', n + 1); setTimeout(() => location.reload(), 700); return; } } catch { /* 비밀 창 */ } document.getElementById('bootmsg').textContent = '시작하지 못함. 창을 닫고 게임을 다시 켜야 함'; }</script>
+<script type="module" src="/src/main.js" onerror="again()"></script>
+</body>
+</html>

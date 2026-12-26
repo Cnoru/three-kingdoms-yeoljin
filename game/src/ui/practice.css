@@ -1,0 +1,12 @@
+/* 원본: https://github.com/Cnoru/three-kingdoms-yeoljin
+   수정본도 광고 없이 무료로만 배포해야 하며, 첫 화면과 소개 글에 원본 주소와 수정본 주소를 모두 표시해야 합니다.
+   자세한 조건은 LICENSE.md에 있습니다. 이 표시는 지울 수 없습니다.
+   Changed versions must also be free of charge and without ads, and must show the links to the original and to the changed version. See LICENSE.md. */
+/* 연습 전투 고르기와 결과(practice.js, practiceend.js)에서 레벨이 들어온 자리. 나머지 모습은 menus.css의 .m-practice, .m-practiceend에 있다 */
+.m-practice .m-opts { grid-template-columns: 34.6rem minmax(0, 1fr) 35.4rem; gap: 1.4rem; } /* 군사기가 여섯이라 칸이 일곱이다. 진의 카드 일곱이 가운데에 꼭 들어온다 */
+.pr-hd { display: flex; align-items: center; gap: 1rem; } .pr-hd > .head { flex: 1; } .pr-hd > .btn.slim { min-height: 2rem; margin-block: -.3rem; padding-block: 0; }
+.m-practice .plan .pl-row { gap: .32rem; margin: 0 -.2rem; padding: .2rem; } .m-practice .plan .pl-card { padding: .16rem .16rem .22rem; } .m-practice .plan .pl-card > b { font-size: 1rem; letter-spacing: -.03em; }
+.m-practice .m-last { gap: .55rem; padding-block: .85rem .95rem; } .m-practice .m-last > section { gap: .34rem; } .m-practice .m-last .d { line-height: 1.35; white-space: nowrap; } .m-practice .m-last > .btn { min-height: 4.2rem; }
+.m-practice .m-last > .lv .chip { font-size: 1.24rem; }
+/* 고른 레벨에 아직 안 배우는 무장기는 흐리게 */
+.m-whois .it.pr-no { opacity: .5; } .m-whois .pr-up { margin-left: .5rem; padding: 0 .42rem .06rem; font: 700 max(.9rem, 11px)/1.3 var(--body); font-style: normal; color: #2a1608; background: linear-gradient(180deg, #ffe7a6, #d09a45); } .m-whois .pr-up.no { color: #e3d8c4; background: #4a4138; }
