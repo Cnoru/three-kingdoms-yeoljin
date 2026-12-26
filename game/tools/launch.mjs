@@ -2,7 +2,7 @@
 // 수정본도 광고 없이 무료로만 배포해야 하며, 첫 화면과 소개 글에 원본 주소와 수정본 주소를 모두 표시해야 합니다.
 // 자세한 조건은 LICENSE.md에 있습니다. 이 표시는 지울 수 없습니다.
 // Changed versions must also be free of charge and without ads, and must show the links to the original and to the changed version. See LICENSE.md.
-// 게임을 연다: 작은 서버를 켜고 Edge 창을 하나 띄운다. 창을 닫으면 서버도 곧 꺼진다.
+// 게임을 연다: 작은 서버를 켜고 Edge 창을 하나 띄운다. 창을 닫으면 서버도 곧 꺼진다. ‘게임 시작.cmd’는 Node.js 없이 같은 일을 하는 start.ps1을 쓴다
 // 시험할 때는 환경 변수로 자리를 옮긴다: SAMGUKJI_PORT(포트), SAMGUKJI_WINDOW(창 폴더), SAMGUKJI_SAVES(저장 폴더), SAMGUKJI_WAIT(창이 닫힌 뒤 기다리는 초), SAMGUKJI_ARGS(창을 띄우지 않는 시험에서 더할 Edge의 옵션)
 import { spawn } from 'node:child_process';
 process.title = '삼국열진 (게임하는 동안 닫지 마세요)';
@@ -22,8 +22,8 @@ const stop = () => { srv?.close(); process.exit(0); }, onLive = n => { clearTime
 for (const port of [PORT, PORT + 1, PORT + 2, PORT + 1000, PORT + 20000, 0]) {
   try { srv = await startServer(port, { onLive, saves }); url = srv.url + '/'; break; } catch (e) {
     if (!['EADDRINUSE', 'EACCES'].includes(e.code)) await say('게임을 준비하지 못했어요. 컴퓨터를 다시 켠 뒤에 한 번 더 해 보세요.\n\n' + e.message);
-    const at = `http://localhost:${port}/`, mine = e.code === 'EADDRINUSE' && await fetch(at, { signal: AbortSignal.timeout(3000) }).then(r => r.text()).then(t => t.includes('<title>삼국열진</title>') && t.includes('id="bootmsg"')).catch(() => false);
-    if (mine) { url = at; fetch(at + 'live').catch(() => {}); break; }   // 이미 켜져 있으면 창만 하나 더 연다. 곧 꺼지려던 서버라면 새 창이 이어질 때까지 붙잡아 둔다
+    const at = `http://localhost:${port}/`, mine = e.code === 'EADDRINUSE' && await fetch(at + 'here?' + encodeURIComponent(ROOT), { signal: AbortSignal.timeout(3000) }).then(r => r.status === 204).catch(() => false);
+    if (mine) { url = at; fetch(at + 'live').catch(() => {}); break; }   // 이 폴더의 게임이 이미 켜져 있으면 창만 하나 더 연다. 곧 꺼지려던 서버라면 새 창이 이어질 때까지 붙잡아 둔다
   }
 }
 if (!url) await say('게임을 열 자리를 찾지 못했어요. 컴퓨터를 다시 켠 뒤에 한 번 더 해 보세요.');

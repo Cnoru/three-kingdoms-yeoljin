@@ -24,13 +24,15 @@
 
 ### 내려받아서 하기
 
-Windows와 [Node.js](https://nodejs.org) 필요.
+Windows 10 또는 11. 따로 설치할 것 없음.
 
-1. Node.js 설치
-2. 이 페이지의 `Code` 단추에서 `Download ZIP`으로 내려받아 압축 풀기
-3. `게임 시작.cmd` 실행. 창을 닫으면 게임도 종료
+1. 이 페이지의 `Code` 단추에서 `Download ZIP`으로 내려받기(약 210MB)
+2. 내려받은 파일을 오른쪽 클릭해서 압축 풀기
+3. 풀린 폴더의 `게임 시작.cmd` 실행. 창을 닫으면 게임도 종료
 
-저장 위치: `game/saves` 폴더
+- 저장 위치: `game/saves` 폴더. 웹에서 한 저장과는 이어지지 않음
+- Windows가 실행해도 되는지 물으면 `실행`. 안 보이면 `추가 정보`를 먼저 누르기
+- 그래도 열리지 않으면 웹에서 하기
 
 ## 조작
 
@@ -64,7 +66,7 @@ Windows와 [Node.js](https://nodejs.org) 필요.
 | 첫 화면의 수정본 주소 | `game/src/data/home.js`의 `FORK` |
 
 - 수정본을 웹에 올리기: 저장소의 `Settings` > `Pages`에서 `Branch`를 `main`으로 정하기
-- 고친 뒤 검사: `node --test game/test/battle.test.mjs` 형식으로 실행. 검사 파일은 `game/test`에 있음
+- 고친 뒤 검사: [Node.js](https://nodejs.org)를 설치하고 `node --test game/test/battle.test.mjs` 형식으로 실행. 검사 파일은 `game/test`에 있음
 
 ## 라이선스
 

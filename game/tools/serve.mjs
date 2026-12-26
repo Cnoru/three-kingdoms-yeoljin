@@ -2,8 +2,9 @@
 // 수정본도 광고 없이 무료로만 배포해야 하며, 첫 화면과 소개 글에 원본 주소와 수정본 주소를 모두 표시해야 합니다.
 // 자세한 조건은 LICENSE.md에 있습니다. 이 표시는 지울 수 없습니다.
 // Changed versions must also be free of charge and without ads, and must show the links to the original and to the changed version. See LICENSE.md.
-// 게임 폴더를 내 컴퓨터 안에서만 보여 주는 작은 서버. 저장 파일도 여기서 읽고 쓴다.
+// 게임 폴더를 내 컴퓨터 안에서만 보여 주는 작은 서버. 저장 파일도 여기서 읽고 쓴다. 시험과 도구가 쓴다
 // 실행: node tools/serve.mjs [포트]
+// ‘게임 시작.cmd’는 Node.js 없이도 열리도록 같은 일을 하는 server.cs를 쓴다. 한쪽을 고치면 다른 쪽도 고친다(test/server.test.mjs가 견준다)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,6 +24,8 @@ export function startServer(port = 0, { root = ROOT, saves = path.join(ROOT, 'sa
   const answer = (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const p = decodeURIComponent(url.pathname);
+    if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '')) { res.writeHead(403); return res.end(); }   // 다른 이름으로 찾아온 것은 이 컴퓨터의 게임 창이 아니다
+    if (p === '/here') { res.writeHead(decodeURIComponent(url.search.slice(1)).toLowerCase() === root.toLowerCase() ? 204 : 404); return res.end(); }   // 이 폴더의 게임이 켜져 있는지 묻는 말
     if (p === '/live') { res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' }); res.write('retry: 2000\n\n'); live.add(res); onLive?.(live.size); req.on('close', () => { live.delete(res); onLive?.(live.size); }); return; }
     // 저장 파일: GET /save/ (목록), GET|PUT|DELETE /save/이름
     if (p === '/save/' && req.method === 'GET') {
@@ -40,7 +43,7 @@ export function startServer(port = 0, { root = ROOT, saves = path.join(ROOT, 'sa
     const file = path.normalize(path.join(root, p.endsWith('/') ? p + 'index.html' : p));
     if (!file.startsWith(root + path.sep) && file !== root) { res.writeHead(403); return res.end(); }
     fs.stat(file, (e, st) => {
-      if (e || !st.isFile()) { if (!quiet) console.log('404', p); res.writeHead(404); return res.end('not found'); }
+      if (e || !st.isFile() || file.includes(path.sep + '.', root.length)) { if (!quiet) console.log('404', p); res.writeHead(404); return res.end('not found'); }
       // 바뀐 파일만 다시 보낸다: 그림과 소리를 화면마다 새로 받지 않아서 빨리 뜬다
       const tag = '"' + st.size.toString(36) + '-' + Math.round(st.mtimeMs).toString(36) + '"'; if (req.headers['if-none-match'] === tag) { res.writeHead(304, { etag: tag, 'cache-control': 'no-cache' }); return res.end(); }
       res.writeHead(200, { 'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'content-length': st.size, etag: tag, 'cache-control': 'no-cache' });
